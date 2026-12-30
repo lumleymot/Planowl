@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.37.0';
+  var VERSION = '0.38.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1715,7 +1715,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     return '<div class="wel">' + mark() + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
       '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Start with my numbers</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Worth a hoot? Check my prices</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' +
-      '<span class="small">For small businesses. No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + powered() + '</div>';
+      '<span class="small">For small businesses. No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + visitLine() + powered() + '</div>';
   }
   function numBox(id, kind, label, hint, v, next) {
     var locked = !S.shop.sample && !blank && (PL.split(S.shop, kind === 'bills' ? 'costs' : 'lines') || (kind === 'goods' && !!S.shop.parts));
@@ -1919,7 +1919,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       (more ? '<div class="g2">' + f('post', 'Postage you pay', 'If any', '\u00a3') + f('fee', 'Selling fees', 'Card, app or stall', '%') + '</div>' : '<button class="lnk noprint" data-act="hootmore">' + ico('plus') + 'Add postage or selling fees</button>') + '</div>' +
       '<div class="card tint"><div id="hootans" aria-live="polite">' + hootAns() + '</div><div id="hootwant"' + (good ? '' : ' hidden') + '><div class="row"><label for="h-want">I want an hour to pay</label>' + nin('id="h-want" data-hoot="want"', q.want || '', '\u00a3') + '</div><p id="hootneed">' + hootNeed() + '</p></div></div>' +
       '<div class="card" id="hootrank"' + (hootRank() ? '' : ' hidden') + '>' + hootRank() + '</div>' + (q.items.length < 4 ? '<button class="btn line full" data-act="addhoot"' + (PL.hoot(q.items[q.items.length - 1]).ok ? '' : ' hidden') + '>' + ico('plus') + 'Compare another</button>' : '') +
-      '<p class="small" style="margin:0 4px">Before tax, and before rent, tools and other bills. If you charge VAT, leave it out.</p>' + (hootBack === 'about' ? '<button class="btn pri full" data-act="wown">Now look at the whole business</button><button class="btn line full" data-act="shuthoot">Back</button>' : hootBack === 'start' ? '<button class="btn pri full" data-act="shuthoot">Back to my numbers</button>' : '');
+      '<p class="small" style="margin:0 4px">Before tax, and before rent, tools and other bills. If you charge VAT, leave it out.</p>' + (hootBack === 'about' ? '<button class="btn pri full" data-act="wown">Now look at the whole business</button><button class="btn line full" data-act="shuthoot">Back</button>' + visitLine() : hootBack === 'start' ? '<button class="btn pri full" data-act="shuthoot">Back to my numbers</button>' : '');
   }
   function hootEdit(t) {
     var q = hootS(), k = t.dataset.hoot, v = k === 'name' ? t.value.trim() : Math.max(0, rd(t.value) || 0); if (k === 'want') q.want = v; else q.items[q.at][k] = k === 'fee' ? Math.min(99, v) : v;
@@ -2055,6 +2055,8 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (inClaude) { if (!saver) { note = { text: 'Press and hold the picture to save it.' }; draw(); return; } saver.save({ filename: fname, data: blob }).then(function () { note = { text: 'Saved as ' + fname + '.' }; draw(); }, function () { note = { text: 'The picture was not saved.' }; draw(); }); return; }
     var a = document.createElement('a'); a.href = shotURL; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); note = { text: 'Saved as ' + fname + '. Look in your downloads.' }; draw();
   }
+  // Shown where there is no way to Settings: the first screen, and the price check opened from it or from a link.
+  function visitLine() { return VISITS.live() ? '<div class="small" id="visitline">' + (VISITS.off() ? 'Your visits are not counted. ' : 'We count visits, not people. No cookies. ') + '<button class="lnk" data-visits="' + (VISITS.off() ? 'on' : 'off') + '">' + (VISITS.off() ? 'Count them' : 'Do not count mine') + '</button></div>' : ''; }
   function powered() { return '<div class="pow">Powered by ' + mark() + '<b>PlanOwl</b></div>'; }
   // Once there are figures, coming back to Now shows the details and lists as one line each. Nothing folds while the page is in use.
   var folded = {};
