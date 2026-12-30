@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.36.0';
+  var VERSION = '0.37.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1467,6 +1467,24 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
 
   // A copy of the figures is kept on this device, in the browser's own storage. It goes nowhere else.
+  /*VISITS A count of visits and which parts get used. No figures, no names, no cookies, no outside code. The homepage takes its copy from here. */
+  var VISITS = (function () {
+    var CODE = 'planowl', K = 'planowl-nocount', sent = {};
+    function live() { return !!CODE && /^(www\.)?planowl\.co\.uk$/.test(location.hostname); }
+    function off() { try { return localStorage.getItem(K) === '1'; } catch (err) { return true; } }
+    function set(no) { try { if (no) localStorage.setItem(K, '1'); else localStorage.removeItem(K); } catch (err) { /* it cannot be kept, so nothing is counted */ } }
+    function from() {   // the site that sent them, never the full page, or a word we put in a link
+      var m = /[?&]from=([a-z0-9-]{1,20})(&|$)/.exec(location.search), h = ''; if (m) return m[1];
+      try { h = new URL(document.referrer).hostname; } catch (err) { /* none */ } return h === location.hostname ? '' : h;
+    }
+    function hit(name, event) {
+      if (!live() || sent[name] || navigator.webdriver || navigator.globalPrivacyControl || off()) return; sent[name] = 1;
+      var q = 'p=' + encodeURIComponent(name) + (event ? '&e=true' : '&r=' + encodeURIComponent(from())) + '&rnd=' + Math.random().toString(36).slice(2, 8);
+      try { fetch('https://' + CODE + '.goatcounter.com/count?' + q, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () {}); } catch (err) { /* not counted */ }
+    }
+    return { live: live, off: off, set: set, hit: hit };
+  })();
+  /*END VISITS*/
   // Figures handed over by the old address. They come in the part after the #, which is never sent to a server, and never replace figures already here.
   (function () {
     if (location.hash.indexOf('#move=') !== 0) return;
@@ -2216,6 +2234,19 @@ if (typeof module !== 'undefined') module.exports = PL;
     return '<h2 style="font-size:24px;font-weight:800">How it works</h2><div class="card"><ol class="how" id="how"><li><b>Now.</b> Put in a normal month: what comes in, what it costs you and your bills.</li><li><b>Next.</b> Move the sliders and watch what you make change.</li><li><b>Check the catch.</b> Put in the sales you could lose, or what new sales cost to win.</li></ol><a class="lnk" id="seepics" href="https://' + PAGE + '/#tour">See it in pictures</a></div>' +
       '<div class="card" id="howgood"><h3>Good to know</h3><p><strong>Not sure of a figure?</strong> A rough one is fine. Tap Work it out for help.</p><p><strong>Only know your prices?</strong> Try Worth a hoot? under Extras on Now.</p><p><strong>Changing phone?</strong> Save a file in Settings first. Your figures are only on this device.</p></div>';
   }
+  // What gets counted, worked out from what is on screen. Only the name of the step is sent.
+  var had = { month: false, hoot: false };
+  function hootDone() { return hootS().items.some(function (x) { return x.price > 0 && x.mins > 0; }); }
+  function monthDone() { var t = PL.totals(S.shop); return !S.shop.sample && !blank && t.sales > 0 && t.goods + t.sell + t.bills > 0; }
+  function steps() {
+    if (FULL || !VISITS.live()) return;
+    if (monthDone() && !had.month) VISITS.hit('month-done', true);
+    if (hootDone() && !had.hoot) VISITS.hit('price-check-done', true);
+    if (S.shop.sample && !blank && view !== 'about' && view !== 'hoot') VISITS.hit('sample-opened', true);
+    if (mixOn() && (view === 'levers' || view === 'test')) VISITS.hit(S.shop.sample ? 'slider-on-sample' : 'slider-on-own', true);
+    if (view === 'prem') VISITS.hit('premium-opened', true);
+    if (view === 'how') VISITS.hit('help-opened', true);
+  }
   function settingsView() {
     var h = '<h2 style="font-size:24px;font-weight:800">Settings</h2>' + (note ? '<div class="card tint" role="status" id="setnote"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>' : '');
     h += '<div class="card"><h3>Look</h3>' + seg('look', [['light', 'Light'], ['night', 'Night owl'], ['auto', 'Match phone']], look) + '<span class="small">Night owl is dark mode.</span><h3>Text size</h3>' + seg('size', [['normal', 'Normal'], ['big', 'Larger']], big ? 'big' : 'normal') + '</div>';
@@ -2223,6 +2254,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       srow('save', 'file', 'Save a file', 'To keep a copy or move to another device') + srow('load', 'open', 'Open a file', 'Replaces what is here now') +
       (S.shop.sample ? '' : (clearAsk ? '<div class="sure" id="sure"><strong>Clear all your figures?</strong><span class="small">This cannot be undone. Save a file first if you may want them back.</span><div class="g2"><button class="btn" data-act="clearno">Keep them</button><button class="btn danger" data-act="clear">Clear all</button></div></div>' : srow('clearask', 'bin', 'Clear all figures', 'Start again from nothing', ' id="clearrow"'))) + '</div>';
     h += '<div class="card grp"><h3 style="margin-bottom:8px">Sharing</h3>' + srow('tell', 'share', 'Tell someone about PlanOwl', 'Sends the link, not your figures') + (CONTACT ? '<a class="acc" id="hoot" href="mailto:' + esc(CONTACT) + '?subject=' + encodeURIComponent('PlanOwl: feedback') + '">' + ico('mail') + '<span><strong>Give us a hoot</strong><span class="small">Feedback, or something not working</span></span></a>' : '') + '</div>';
+    if (VISITS.live()) h += '<div class="card" id="setvisits"><h3>Count my visits</h3>' + seg('visits', [['on', 'Yes'], ['off', 'No']], VISITS.off() ? 'off' : 'on') + '<span class="small">We count visits and which parts get used, with GoatCounter. No cookies. Never your figures or your name.</span></div>';
     return h + '<div class="card" id="setabout"><h3>About</h3><span class="small">No sign-up. Your figures stay on this device and are not sent to anyone. A planning aid, not advice. No VAT or tax in the sums.</span>' + wrow('Version', PL.VERSION) + '</div>';
   }
   function simple() {
@@ -2466,6 +2498,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (b.dataset.buyloan) { S.buy = PL.cleanBuy(S.buy); S.buy.loan = b.dataset.buyloan === '1'; }
     else if (a === 'shareopen') { shareOn = true; toShare = true; }
     else if (b.dataset.look) { look = b.dataset.look; try { localStorage.setItem(NIGHT, { light: '0', night: '1', auto: 'auto' }[look]); } catch (err) { /* it lasts until the page is closed */ } setNight(); }
+    else if (b.dataset.visits) VISITS.set(b.dataset.visits === 'off');
     else if (b.dataset.size) { big = b.dataset.size === 'big'; try { localStorage.setItem(BIG, big ? '1' : '0'); } catch (err) { /* it lasts until the page is closed */ } setNight(); }
     else if (a === 'settings' || a === 'how') { if (view === 'start' || view === 'help' || view === 'horizon') { commitNums(); view = 'start'; } setFrom = view; setY = window.scrollY; view = a; clearAsk = false; note = null; draw(); window.scrollTo(0, 0); return; }
     else if (a === 'shutset') { view = setFrom; note = null; draw(); window.scrollTo(0, setY); return; }
@@ -2675,6 +2708,11 @@ if (typeof module !== 'undefined') module.exports = PL;
   if (hot && hot.snapshot) { try { hot.snapshot(function () { return { S: S, view: view }; }); } catch (err) { /* nothing to hand across */ } }
   if (hot && hot.ready) hot.ready(boot); else boot(null);
   drawn = pageOf(view);
+  had.month = monthDone(); had.hoot = hootDone();
+  if (!FULL) {
+    VISITS.hit('/app'); if (had.month || had.hoot) VISITS.hit('came-back-with-figures', true);
+    ['click', 'change'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(steps, 50); }); });
+  }
 })();
 </script>
 <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) (function () {
