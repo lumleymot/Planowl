@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.38.1';
+  var VERSION = '0.38.2';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1714,7 +1714,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function welcomeView() {
     return '<div class="wel">' + mark() + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
-      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Start with my numbers</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Worth a hoot? Check my prices</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' +
+      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">See what I keep</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Worth a hoot? Check my prices</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' +
       '<span class="small">For small businesses. No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + visitLine() + powered() + '</div>';
   }
   function numBox(id, kind, label, hint, v, next) {
