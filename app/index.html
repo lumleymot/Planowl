@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.38.0';
+  var VERSION = '0.38.1';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -2234,7 +2234,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function srow(act, icon, title, line, extra) { return '<button class="acc" data-act="' + act + '"' + (extra || '') + '>' + ico(icon) + '<span><strong>' + title + '</strong>' + (line ? '<span class="small">' + line + '</span>' : '') + '</span></button>'; }
   function howView() {
     return '<h2 style="font-size:24px;font-weight:800">How it works</h2><div class="card"><ol class="how" id="how"><li><b>Now.</b> Put in a normal month: what comes in, what it costs you and your bills.</li><li><b>Next.</b> Move the sliders and watch what you make change.</li><li><b>Check the catch.</b> Put in the sales you could lose, or what new sales cost to win.</li></ol><a class="lnk" id="seepics" href="https://' + PAGE + '/#tour">See it in pictures</a></div>' +
-      '<div class="card" id="howgood"><h3>Good to know</h3><p><strong>Not sure of a figure?</strong> A rough one is fine. Tap Work it out for help.</p><p><strong>Only know your prices?</strong> Try Worth a hoot? under Extras on Now.</p><p><strong>Changing phone?</strong> Save a file in Settings first. Your figures are only on this device.</p></div>';
+      '<div class="card" id="howgood"><h3>Good to know</h3><p><strong>Not sure of a figure?</strong> A rough one is fine. Tap Work it out for help.</p><p><strong>Only know your prices?</strong> Try Worth a hoot? under Extras on Now.</p><p><strong>Changing phone?</strong> Save a file in Settings first. Your figures are only on this device.</p><p><strong>Just one question?</strong> There are <a href="https://' + PAGE + '/calculators/" id="seecalcs">free calculators</a> for prices, cash, staff, stalls and more.</p></div>';
   }
   // What gets counted, worked out from what is on screen. Only the name of the step is sent.
   var had = { month: false, hoot: false };
