@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.40.0';
+  var VERSION = '0.40.1';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -2067,6 +2067,7 @@ if (typeof module !== 'undefined') module.exports = PL;
         x.fillStyle = '#a9e3d9'; font(34, 800); x.fillText(cut(q.kick, 430), 68, 262); y = 262; if (q.sample) { font(28, 500, B); x.fillText('Sample figures', 68, 304); y = 304; }
         var z = 80, L; do { z -= 2; font(z, 800); L = lines(q.title, 440); } while (z > 44 && (L.length * z * 1.08 > 540 || L.some(function (l) { return x.measureText(l).width > 450; })));
         x.fillStyle = '#fff'; y += z + 14; L.slice(0, 9).forEach(function (l) { x.fillText(cut(l, 460), 66, y); y += z * 1.08; });
+      if (q.note) { font(31, 500, B); var M = lines(q.note, 400), y2 = y - z * 1.08 + 66; if (y2 + (M.length - 1) * 43 < 850) { x.fillStyle = '#cfe9e4'; M.forEach(function (l, i) { x.fillText(l, 68, y2 + i * 43); }); } }   // left out if a long question fills the space
         var top = 880, n = q.rows.length, R = Math.min(80, 250 / n), F = lines2(q.foot); box(0, top, W, H - top + 60, 44, '#f2f6f5'); y = top + 20 + (256 - R * n) / 2;
         function lines2(t) { font(25, 500, B); return lines(t, W - 136).slice(0, 2); }
         q.rows.forEach(function (r, i) {
@@ -2096,9 +2097,9 @@ if (typeof module !== 'undefined') module.exports = PL;
   function monthCard(o, pounds) {
     var s = shot, up = o.ch > 0, down = o.ch < 0, now = o.m.now, c = { kick: s.name, sample: s.sample, url: HOME, foot: 'A month. A planning aid, not advice. Before tax.' };
     if (!s.testing) {
-      c.title = s.best ? 'What is our best move?' : 'What would help us most?'; c.small = s.head; c.big = pounds ? money(s.bars[0].v, true) : 'Worth most'; c.rows = cardRows(s.bars, pounds); c.foot = (s.key === 'price' ? 'A month, if we lose no sales. ' : 'A month, if nothing else changes. ') + 'A planning aid, not advice. Before tax.'; return c;
+      c.title = s.best ? 'What is our best move?' : 'What would help us most?'; c.note = 'Each change tried on its own.'; c.small = s.head; c.big = pounds ? money(s.bars[0].v, true) : 'Worth most'; c.rows = cardRows(s.bars, pounds); c.foot = (s.key === 'price' ? 'A month, if we lose no sales. ' : 'A month, if nothing else changes. ') + 'A planning aid, not advice. Before tax.'; return c;
     }
-    c.title = s.head + '?'; c.small = up ? 'More a month' : down ? 'Less a month' : 'Each month'; c.big = !up && !down ? 'No change' : pounds ? money(o.m.change, true) : now > 0 ? (up ? '+' : '\u2212') + pn(Math.round(Math.abs(o.m.change) / now * 100)) : up ? 'Better' : 'Worse';
+    c.title = s.head + '?'; c.note = !up && !down ? '' : pounds ? 'That is ' + money(Math.abs(o.m.change) * 12) + (up ? ' more' : ' less') + ' a year.' : now > 0 ? 'Compared with what we make now.' : ''; c.small = up ? 'More a month' : down ? 'Less a month' : 'Each month'; c.big = !up && !down ? 'No change' : pounds ? money(o.m.change, true) : now > 0 ? (up ? '+' : '\u2212') + pn(Math.round(Math.abs(o.m.change) / now * 100)) : up ? 'Better' : 'Worse';
     c.rows = s.bars.length > 1 || !pounds ? cardRows(s.bars, pounds) : []; if (!pounds && s.bars.length < 2 && now > 0 && o.m.after > 0) { var mx = Math.max(now, o.m.after); c.rows = [['What we make now', now / mx], ['What we would make', o.m.after / mx]]; }
     if (pounds && c.rows.length < 3) c.rows = c.rows.concat([['We make now', money(now)], ['We would make', money(o.m.after)]]);
     var w = iff().replace('you lose', 'we lose'); c.foot = (s.on ? 'Tested on ' + s.on + '. ' : '') + (w ? w.replace(/^,?\s*/, '').replace(/^./, function (z) { return z.toUpperCase(); }) + '. ' : '') + 'A planning aid, not advice. Before tax.'; return c;
@@ -2108,7 +2109,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var nm = it.name.trim(), low = /^[A-Z][a-z ]/.test(nm) ? nm.charAt(0).toLowerCase() + nm.slice(1) : nm;
     return { name: nm || 'worth a hoot', card: function (pounds) {
       var c = { kick: 'Worth a hoot?', title: nm ? 'What does my ' + low + ' pay me?' : 'What does this pay me?', url: PAGE, foot: 'Before tax, rent and other bills. A planning aid, not advice.' }, t = it.mins >= 120 ? r2(it.mins / 60) + ' hours' : it.mins + ' min', good = q.want > 0 && o.rate >= q.want - 0.005;
-      c.small = 'An hour'; c.big = p2(o.rate); c.rows = [['I charge', p2(o.price)], ['It takes', t]];
+      c.note = pounds ? 'After ' + p2(o.price - o.left) + ' of costs for each one.' : 'After what goes into making one.'; c.small = 'An hour'; c.big = p2(o.rate); c.rows = [['I charge', p2(o.price)], ['It takes', t]];
       if (q.want > 0) c.rows.push(good ? ['I want an hour to pay', p2(q.want)] : ['To make ' + p2(q.want) + ' an hour, charge', p2(Math.ceil(o.need * 2 - 1e-9) / 2)]); else c.rows.push(['Left for my time', p2(o.left)]);
       if (!pounds) { c.small = 'Is it worth it?'; c.big = q.want > 0 ? (good ? 'Yes' : 'Not yet') : o.left > 0 ? 'It pays' : 'It loses'; c.rows = [['It takes', t]]; if (q.want > 0) c.rows.push(['Of the pay I want', pn(Math.max(0, Math.round(o.rate / q.want * 100)))]); }
       return c;

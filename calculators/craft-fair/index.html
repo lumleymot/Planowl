@@ -66,7 +66,7 @@ function go(){var p=n('p'),k=p*(1-Math.min(n('c'),50)/100)-n('m'),x=n('f')+n('g'
 // what the share card says. Null when there is nothing worth sharing.
 cardOf=function(P){var p=n('p'),k=p*(1-Math.min(n('c'),50)/100)-n('m'),x=n('f')+n('g'),q=n('q'),d=k*q-x,hr=n('h')+q*n('mk')/60,e=Math.ceil(x/k-1e-9),r;if(!p||k<=0)return null;
 r=[['If I sell',q.toLocaleString('en-GB')]];if(P){r.push([d<0?'I would be down':'Left for me',m(Math.abs(d))]);if(hr&&d>0)r.push(['For each hour',m(d/hr)])}else r.push(q>=e?['Sales after the day is paid for',(q-e).toLocaleString('en-GB')]:['Sales short of covering it',(e-q).toLocaleString('en-GB')]);
-return{kick:'Craft fair calculator',title:'Is this craft fair worth it?',small:'To cover the day',big:e.toLocaleString('en-GB')+(e==1?' sale':' sales'),rows:r,url:'planowl.co.uk/calculators',foot:'Before tax. A planning aid, not advice.'}}
+return{kick:'Craft fair calculator',title:'Is this craft fair worth it?',note:P?'At '+m(p)+' each, with '+m(x)+' for the stall and travel.':'Counting the stall, travel and materials.',small:'To cover the day',big:e.toLocaleString('en-GB')+(e==1?' sale':' sales'),rows:r,url:'planowl.co.uk/calculators',foot:'Before tax. A planning aid, not advice.'}}
 var I=[].slice.call(document.querySelectorAll('input')),B=[].slice.call(document.querySelectorAll('.pick button')),val=function(e){return e.type=='checkbox'?e.checked:e.value},put=function(e,v){if(e.type=='checkbox')e.checked=v;else e.value=v},mark=function(k){B.forEach(function(b,j){b.setAttribute('aria-pressed',j==k)});var h=B[k]&&B[k].dataset.h?JSON.parse(B[k].dataset.h):{};Object.keys(h).forEach(function(i){var L=document.querySelector('label[for='+i+']');if(L&&h[i].map){if(h[i][0])L.firstChild.nodeValue=h[i][0];L.querySelector('small').textContent=h[i][1]}})};
 var big=function(v){return v>=1000?Number(v).toLocaleString('en-GB'):v};
 var UN=document.querySelector('.undo'),typed=0,kept=null,cur=function(){return B.findIndex(function(b){return b.getAttribute('aria-pressed')=='true'})};
@@ -103,6 +103,7 @@ var CARD = (function () {
       x.fillStyle = '#a9e3d9'; font(34, 800); x.fillText(cut(q.kick, 430), 68, 262); y = 262; if (q.sample) { font(28, 500, B); x.fillText('Sample figures', 68, 304); y = 304; }
       var z = 80, L; do { z -= 2; font(z, 800); L = lines(q.title, 440); } while (z > 44 && (L.length * z * 1.08 > 540 || L.some(function (l) { return x.measureText(l).width > 450; })));
       x.fillStyle = '#fff'; y += z + 14; L.slice(0, 9).forEach(function (l) { x.fillText(cut(l, 460), 66, y); y += z * 1.08; });
+      if (q.note) { font(31, 500, B); var M = lines(q.note, 400), y2 = y - z * 1.08 + 66; if (y2 + (M.length - 1) * 43 < 850) { x.fillStyle = '#cfe9e4'; M.forEach(function (l, i) { x.fillText(l, 68, y2 + i * 43); }); } }   // left out if a long question fills the space
       var top = 880, n = q.rows.length, R = Math.min(80, 250 / n), F = lines2(q.foot); box(0, top, W, H - top + 60, 44, '#f2f6f5'); y = top + 20 + (256 - R * n) / 2;
       function lines2(t) { font(25, 500, B); return lines(t, W - 136).slice(0, 2); }
       q.rows.forEach(function (r, i) {
