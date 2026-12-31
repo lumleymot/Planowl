@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.38.3';
+  var VERSION = '0.38.4';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -2139,6 +2139,8 @@ if (typeof module !== 'undefined') module.exports = PL;
     o.diff = !on ? (rb ? 'Best for you: ' + reachSay(rb.key, rb.pct).replace(/^./, function (c) { return c.toLowerCase(); }) + ', worth ' + money(rb.worth) + '.' : { price: 'Prices are', volume: 'Selling more is', goods: 'What you pay for ' + stock() + ' is', bills: 'Your bills are' }[best] + ' worth most, 1% for 1%.') : (ch > 0 ? money(m.change) + ' more a month' + iff() : (ch < 0 ? money(-m.change) + ' less a month' : 'No change'));
     o.year = on ? 'From ' + money(m.now) + '. ' + money(Math.abs(m.change) * 12) + ' ' + (ch < 0 ? 'less' : 'more') + ' a year.' : (rb ? 'A month, on how far you said each could go.' : 'Slide to test a change.');
     var HB = PL.hourly(m.now, ownPay(), S.hours), HA = PL.hourly(m.after, ownPay() * (1 - mixv.bills / 100), S.hours); o.hour = HA ? perHour(HA.rate) + ' an hour' + (on && Math.abs(HA.rate - HB.rate) >= 0.005 ? ', from ' + perHour(HB.rate) + '.' : '.') : '';
+    var HC = HA && mixv.volume > 0 ? PL.hourly(m.after, ownPay() * (1 - mixv.bills / 100), S.hours * (1 + mixv.volume / 100)) : null;   // more sales usually take more time
+    if (HC) o.hour += ' That is if the extra sales take no more of your time. If your hours go up as well, ' + perHour(HC.rate) + '.';
     if (g.amt > 0) { var gap = Math.round((g.per === 'year' ? g.amt / 12 : g.amt) - m.after); o.goal = gap > 0 ? money(gap) + ' a month short of your target.' : 'Target reached.'; } else o.goal = '';
     return o;
   }
@@ -2257,7 +2259,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       (S.shop.sample ? '' : (clearAsk ? '<div class="sure" id="sure"><strong>Clear all your figures?</strong><span class="small">This cannot be undone. Save a file first if you may want them back.</span><div class="g2"><button class="btn" data-act="clearno">Keep them</button><button class="btn danger" data-act="clear">Clear all</button></div></div>' : srow('clearask', 'bin', 'Clear all figures', 'Start again from nothing', ' id="clearrow"'))) + '</div>';
     h += '<div class="card grp"><h3 style="margin-bottom:8px">Sharing</h3>' + srow('tell', 'share', 'Tell someone about PlanOwl', 'Sends the link, not your figures') + (CONTACT ? '<a class="acc" id="hoot" href="mailto:' + esc(CONTACT) + '?subject=' + encodeURIComponent('PlanOwl: feedback') + '">' + ico('mail') + '<span><strong>Give us a hoot</strong><span class="small">Feedback, or something not working</span></span></a>' : '') + '</div>';
     if (VISITS.live()) h += '<div class="card" id="setvisits"><h3>Count my visits</h3>' + seg('visits', [['on', 'Yes'], ['off', 'No']], VISITS.off() ? 'off' : 'on') + '<span class="small">We count visits and which parts get used, with GoatCounter. No cookies. Never your figures or your name.</span></div>';
-    return h + '<div class="card" id="setabout"><h3>About</h3><span class="small">No sign-up. Your figures stay on this device and are not sent to anyone. A planning aid, not advice. No VAT or tax in the sums.</span>' + wrow('Version', PL.VERSION) + '</div>';
+    return h + '<div class="card" id="setabout"><h3>About</h3><span class="small">No sign-up. Your figures stay on this device and are not sent to anyone. A planning aid, not advice. No VAT or tax in the sums.</span><a class="lnk" id="setpriv" href="https://' + PAGE + '/about/">About PlanOwl and your privacy</a>' + wrow('Version', PL.VERSION) + '</div>';
   }
   function simple() {
     if (S.focus !== 'both') S.focus = 'both';
