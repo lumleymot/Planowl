@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.38.8';
+  var VERSION = '0.38.9';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1929,11 +1929,11 @@ if (typeof module !== 'undefined') module.exports = PL;
   function calcRow(id, page, title, line) { return '<a class="acc noprint" id="' + id + '" style="text-decoration:none;color:inherit" href="https://' + PAGE + '/calculators/' + (page ? page + '/' : '') + '?from=app">' + ico('calc') + '<span><strong>' + title + '</strong><span class="small">' + line + '</span></span>' + ico('go') + '</a>'; }
   // The one question the app does not answer that fits the kind of business. The closer kind wins over the wider one.
   var CALCQ = (function () {
-    var job = ['jobs', 'What should I charge for a job?', 'With travel time and costs counted'], day = ['day-rate', 'What day rate should I charge?', 'Start from what you want to earn'];
-    return { shop: ['first-hire', 'Can I afford to hire?', 'What they cost, and the sales to cover it'], online: ['online', 'What do I keep after selling fees?', 'On Etsy, Amazon or eBay'], cafe: ['cafe', 'What should I charge for a dish or drink?', 'Work out one thing on your menu'], maker: ['craft-fair', 'Is a craft fair worth it?', 'What the day leaves after the stall and travel'], service: job,
-      beauty: ['salon', 'What should an appointment cost?', 'With products, chair rent and gaps counted'], fitness: ['classes', 'What should I charge for a class?', 'And how many people you need'], trades: day, office: day, cleaning: job };
+    var job = ['jobs', 'Is that job worth the drive?', 'With travel, messages and fuel counted'], day = ['day-rate', 'What day rate should I charge?', 'Start from what you want to earn'];
+    return { shop: ['first-hire', 'Can I afford to hire?', 'What they cost, and the sales to cover it'], online: ['online', 'What will the selling fees take?', 'On Etsy, Amazon or eBay'], cafe: ['cafe', 'How many do I need to sell a day?', 'To cover the rent, staff and energy'], maker: ['craft-fair', 'Is a craft fair worth it?', 'What the day leaves after the stall and travel'], service: job,
+      beauty: ['salon', 'What will a full day pay?', 'After chair rent, gaps and no-shows'], fitness: ['classes', 'How many people does a class need?', 'To cover the hall and your other costs'], trades: day, office: day, cleaning: job };
   })();
-  function calcRows() { var q = CALCQ[S.shop.sub] || CALCQ[S.shop.type] || CALCQ.shop; return calcRow('mycalc', q[0], q[1], q[2]) + calcRow('allcalcs', '', 'Got a different question?', 'See all 16 quick calculators'); }
+  function calcRows() { var q = CALCQ[S.shop.sub] || CALCQ[S.shop.type] || CALCQ.shop; return calcRow('mycalc', q[0], q[1], q[2]) + calcRow('allcalcs', '', 'Got a different question?', 'See all 16 calculators'); }
   function acc(act, icon, title, line) { return '<button class="acc noprint" data-act="' + act + '" aria-expanded="false">' + (icon === 'owl' ? mark() : ico(icon)) + '<span><strong>' + title + '</strong><span class="small">' + line + '</span></span>' + ico('plus') + '</button>'; }
   function buyCard() {
     var b = PL.cleanBuy(S.buy), h = '<div class="card" id="buy"><div class="row"><strong style="font-size:16px">Buying something</strong>' + (buyOpen ? ib('data-act="shutbuy"', 'x', 'Close') : '') + '</div>';
@@ -2181,7 +2181,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function slimSet() { var b = document.getElementById('slim'), h = document.getElementById('today'); if (b) b.classList.toggle('on', !!h && h.getBoundingClientRect().bottom < 60); }
   window.addEventListener('scroll', slimSet, { passive: true });
   function changesView() {
-    if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month, then try changes here.</p><button class="btn pri full" data-act="start">Put my numbers in</button></div><div class="card" id="nohoot"><strong>Worth a hoot?</strong><p>Don\u2019t know your totals? Pick one thing you sell and see what it pays you an hour.</p><button class="btn hootb full" data-act="openhoot">' + mark() + 'Check my prices</button></div><div class="card" id="nocalcs">' + '<strong>Just got one question?</strong><p>Can I raise my prices? Can I afford to hire? No monthly totals needed.</p><a class="btn line full" id="allcalcs" href="https://' + PAGE + '/calculators/?from=app">' + ico('calc') + 'See the calculators</a>' + '</div>';
+    if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month, then try changes here.</p><button class="btn pri full" data-act="start">Put my numbers in</button></div><div class="card" id="nohoot"><strong>Worth a hoot?</strong><p>Don\u2019t know your totals? Pick one thing you sell and see what it pays you an hour.</p><button class="btn hootb full" data-act="openhoot">' + mark() + 'Check my prices</button></div><div class="card" id="nocalcs">' + '<strong>Got a decision to make?</strong><p>Taking someone on, booking a craft fair or running a sale. One question at a time.</p><a class="btn line full" id="allcalcs" href="https://' + PAGE + '/calculators/?from=app">' + ico('calc') + 'See the calculators</a>' + '</div>';
     var L = PL.levers(eff(), 5), t = PL.totals(S.shop), top = L.list[0], pay = ownPay(), o = mixRead(), W = {}, h, RR = PL.reach(eff(), S.reach);
     L.list.forEach(function (l) { W[l.key] = l; });
     h = '<div class="card dark panel" id="today"><div class="row"><div style="min-width:0"><span class="small">You make' + (pay ? ', after your own pay' : '') + ', a month</span><div id="todayv" class="huge ' + cls(o.m.after) + '">' + money(o.m.after) + '</div></div><div class="pbtn">' + ib('data-act="mixreset"' + (mixOn() ? '' : ' style="visibility:hidden"'), 'reset', 'Put every slider back') + ib('data-act="shareopen" id="shareopen"', 'share', 'Share as a picture') + '</div></div>' +
@@ -2228,7 +2228,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     disc = !discOpen ? acc('opendisc', 'tag', 'A discount', 'How much more you would need to sell') : '<div class="card" id="disc"><div class="row"><strong>A discount</strong>' + ib('data-act="shutdisc"', 'x', 'Close') + '</div><div class="row"><span style="display:flex;gap:6px;flex-shrink:0">' + [10, 20, 30].map(function (p) { return '<button class="pc' + (p === dp ? ' on' : '') + '" data-dp="' + p + '" aria-pressed="' + (p === dp) + '">' + p + '%</button>'; }).join('') + '</span></div>' +
       '<p id="discneed">' + (!isFinite(dn) ? 'At ' + dp + '% off, no amount of extra sales makes what you make today.' : 'At ' + dp + '% off, you need to <strong>' + (Math.abs(dn - 1) < 0.005 ? 'sell twice as much' : (Math.abs(dn - 2) < 0.005 ? 'sell three times as much' : 'sell ' + PL.sayNeed(dn) + ' more')) + '</strong> to make the same.') + '</p>' +
       '</div>';
-    h += '<div class="card grp" id="other"><h2>Other decisions</h2>' + acc('openhoot', 'owl', 'Worth a hoot?', 'What one thing you sell pays you an hour') + (aim() === 'buy' ? '' : buyCard()) + (aim() === 'cash' ? '' : cashCardLite()) + disc + calcRows() + '</div>';
+    h += '<div class="card grp" id="other"><h2>Other decisions</h2>' + acc('openhoot', 'owl', 'Worth a hoot?', 'What one thing you sell pays you an hour') + (aim() === 'buy' ? '' : buyCard()) + (aim() === 'cash' ? '' : cashCardLite()) + disc + '</div><div class="card grp" id="calcs"><h2>Quick calculators</h2><span class="small" style="margin:-4px 0 10px">For one plan or decision at a time.</span>' + calcRows() + '</div>';
     return h + '<p class="foot">What each change is worth. Not advice on what to do.</p>';
   }
   function keepCard() {   // one line on Now. The buttons for files are in Settings, unless this browser cannot save.
