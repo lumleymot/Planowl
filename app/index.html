@@ -212,7 +212,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 .pt.warm{background:#fff4ec}.pt.warm .ic{color:#b3440c}.pt.blue{background:#e0f2ef}.pt.blue .ic{color:#0b6b66}.pt.green{background:#fdf3da}.pt.green .ic{color:#8a5a00}.pt.lilac{background:#f1edff}.pt.lilac .ic{color:#6d28d9}
 .climb{display:flex;align-items:flex-end;gap:4px;justify-content:space-between}.climb div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;text-align:center;min-width:0}.climb div span{min-height:34px}.climb b{padding-bottom:52px;color:var(--mute)}.climb i{width:100%;border-radius:8px 8px 0 0;background:var(--blue);color:#fff;display:grid;place-items:center}.climb i .ic{width:24px;height:24px}.climb i.tot{background:var(--ink)}
 .ways{display:grid;grid-template-columns:1fr 1fr 1fr}.ways>div{display:flex;flex-direction:column;align-items:center;gap:6px;border-left:1px solid var(--line)}.ways>div:first-child{border-left:0}.ways .ic{width:30px;height:30px;color:var(--blue)}.pays{display:flex;align-items:flex-end;gap:3px;height:38px}.pays i{display:block;flex:none;width:9px;background:#ff7f5c;border-radius:2px 2px 0 0}
-.top h1 .mark{width:38px;height:38px;flex:none}.wel>.mark{width:84px;height:84px}
+.top h1 .mark{width:38px;height:38px;flex:none}.wel>.mark{width:84px;height:84px}.wel>.perch{width:100%;max-width:380px;height:auto;margin:-6px 0 0}
 .btn[data-act=shareopen],.btn[data-act=sharego]{flex-direction:row!important}.btn .ic{display:block}.ticks .ic{color:var(--blue)}
 /* 0.19.0: icon buttons, sliders, tiers, tabs */
 .ib{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:none;color:var(--blue);display:grid;place-items:center;cursor:pointer;padding:0}.ib .ic{width:22px;height:22px;display:block}.ib.low{align-self:flex-end;color:var(--mute)}.ib.end{align-self:flex-end;margin:-6px -6px -10px 0}.ib:hover{background:rgba(55,160,143,.14)}.dark .ib,.sbar .ib{color:#fff}.sbar .ib{margin-left:auto;margin-right:-8px}.sbar .ib+.ib{margin-left:-2px}.sbar .ib .ic{width:22px;height:22px;padding:0;background:none;color:#7ad3c5;border-radius:0}
@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.38.12';
+  var VERSION = '0.39.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1712,7 +1712,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     return '<div class="card" id="hourcard"><div class="row"><label for="hrs"><strong>Hours you work a week</strong></label><span class="pb"><input id="hrs" data-hours="1" type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" min="0" max="168" step="0.5" value="' + (S.hours > 0 ? S.hours : '') + '"><i>h</i></span></div><span class="small" id="hourline">' + (none ? HNONE : hourLine(PL.totals(S.shop).profit, ownPay())) + '</span></div>';
   }
   function welcomeView() {
-    return '<div class="wel">' + mark() + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
+    return '<div class="wel"><img class="perch" src="owl-slider.webp" width="927" height="432" alt="" onerror="this.remove()">' + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
       '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Work out my profit</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Worth a hoot? Check my prices</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' +
       '<span class="small">For small businesses. No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + visitLine() + powered() + '</div>';
