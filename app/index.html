@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.38.10';
+  var VERSION = '0.38.11';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -2065,7 +2065,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   // Shown where there is no way to Settings: the first screen, and the price check opened from it or from a link.
   function visitLine() { return VISITS.live() ? '<div class="small" id="visitline">' + (VISITS.off() ? 'Your visits are not counted. ' : 'We count visits, not people. No cookies. ') + '<button class="lnk" data-visits="' + (VISITS.off() ? 'on' : 'off') + '">' + (VISITS.off() ? 'Count them' : 'Do not count mine') + '</button></div>' : ''; }
-  function powered() { return '<div class="pow">Powered by ' + mark() + '<b>PlanOwl</b></div>'; }
+  function powered() { return '<div class="pow">Powered by ' + mark() + '<b>PlanOwl</b></div><div class="small" id="cr" style="text-align:center">\u00a9 2026 PlanOwl</div>'; }
   // Once there are figures, coming back to Now shows the details and lists as one line each. Nothing folds while the page is in use.
   var folded = {};
   function foldNow() { var f = !blank && !S.shop.sample && PL.totals(S.shop).sales > 0; folded = f ? { who: 1, parts: 1, groups: 1, bills: 1 } : {}; }
