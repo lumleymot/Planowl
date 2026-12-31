@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.38.11';
+  var VERSION = '0.38.12';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1933,7 +1933,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     return { shop: ['first-hire', 'Can I afford to hire?', 'What they cost, and the sales to cover it'], online: ['online', 'What will the selling fees take?', 'On Etsy, Amazon or eBay'], cafe: ['cafe', 'How many do I need to sell a day?', 'To cover the rent, staff and energy'], maker: ['craft-fair', 'Is a craft fair worth it?', 'What the day leaves after the stall and travel'], service: job,
       beauty: ['salon', 'What will a full day pay?', 'After chair rent, gaps and no-shows'], fitness: ['classes', 'How many people does a class need?', 'To cover the hall and your other costs'], trades: day, office: day, cleaning: job };
   })();
-  function calcRows() { var q = CALCQ[S.shop.sub] || CALCQ[S.shop.type] || CALCQ.shop; return calcRow('mycalc', q[0], q[1], q[2]) + calcRow('allcalcs', '', 'Got a different question?', 'See all 16 calculators'); }
+  function calcRows() { var q = CALCQ[S.shop.sub] || CALCQ[S.shop.type] || CALCQ.shop; return calcRow('mycalc', q[0], q[1], q[2]) + calcRow('allcalcs', '', 'Got a different question?', 'See all 17 calculators'); }
   function acc(act, icon, title, line) { return '<button class="acc noprint" data-act="' + act + '" aria-expanded="false">' + (icon === 'owl' ? mark() : ico(icon)) + '<span><strong>' + title + '</strong><span class="small">' + line + '</span></span>' + ico('plus') + '</button>'; }
   function buyCard() {
     var b = PL.cleanBuy(S.buy), h = '<div class="card" id="buy"><div class="row"><strong style="font-size:16px">Buying something</strong>' + (buyOpen ? ib('data-act="shutbuy"', 'x', 'Close') : '') + '</div>';
