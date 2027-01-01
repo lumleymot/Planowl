@@ -270,6 +270,7 @@ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/s
 #hootcard+.card{background:var(--card)!important}#hootans{background:linear-gradient(160deg,#0c3b3f,#15595c);color:#fff;border-radius:16px;padding:18px 20px}#hootans .small,#hootans>span{color:#d5efea}#hootans .hrate{color:#fff}#hootans .hrate.neg,#hootans .neg{color:#ffb39e}#hootans .pos{color:#8fe0d3}
 #app .grp .card>strong:first-child{font-size:17px!important}#hootwant input{border:2px solid #b9cbc8;border-radius:12px}.night #hootwant input{border-color:#4a6d6f}#sbbrand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.inhelp .g2{align-items:end}.inhelp label.f{white-space:nowrap;letter-spacing:-.01em}
 .night select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%237ad3c5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")!important}
+.hootb{white-space:nowrap!important}@media(max-width:340px){.bigger .hootb{font-size:15px!important;padding:0 8px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -289,7 +290,7 @@ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/s
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.41.0';
+  var VERSION = '0.42.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1730,7 +1731,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function welcomeView() {
     return '<div class="wel"><div class="wtop dark"><img class="perch" src="owl-slider.webp" width="927" height="432" alt="" onerror="this.remove()">' + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
-      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Work out my profit</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Worth a hoot? Check my prices</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' + '</div>' +
+      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Work out my profit</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Am I charging enough?</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' + '</div>' +
       '<span class="small">For small businesses. No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + visitLine() + powered() + '</div>';
   }
   function numBox(id, kind, label, hint, v, next) {
@@ -1904,7 +1905,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     return h + '<button class="btn pri full" data-act="shutbills">Done</button></div>';
   }
   var discOpen = false;
-  // Worth a hoot? One price checked by itself. It needs none of the business figures, so it also opens from the first screen.
+  // Am I charging enough? (was Worth a hoot? until 0.42.0, so the code still says hoot) One price checked by itself. It needs none of the business figures, so it also opens from the first screen.
   var HKEY = 'profit-levers-hoot-1', H0 = null, hootBack = 'levers';
   function hootS() { if (S.hoot && S.hoot !== H0) H0 = S.hoot = PL.cleanHoot(S.hoot); if (!H0) { try { H0 = PL.cleanHoot(JSON.parse(localStorage.getItem(HKEY))); } catch (err) { H0 = PL.cleanHoot(null); } } return H0; }
   function keepHoot() { try { if (H0.items.some(function (x) { return x.price || x.mat || x.mins || x.name; })) { localStorage.setItem(HKEY, JSON.stringify(H0)); S.hoot = H0; } else { localStorage.removeItem(HKEY); delete S.hoot; } } catch (err) { /* it lasts until the page is closed */ } }
@@ -1929,7 +1930,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function hootView() {
     var q = hootS(), it = q.items[q.at], eg = HEG[S.shop.type] || HEG.shop, good = PL.hoot(it).ok, more = hootMore || it.post > 0 || it.fee > 0, f = function (k, label, hint, kind) { return '<label class="f">' + label + '<span class="small">' + hint + '</span>' + nin('data-hoot="' + k + '"' + (k === 'fee' ? ' min="0" max="99" step="0.1"' : ''), it[k] || '', kind, 'next') + '</label>'; };
     if (S.shop.sample) eg = blank || !seen() ? HEG.maker : eg;
-    return '<div class="card" id="hootcard"><div class="row"><h2 style="margin:0">Worth a hoot?</h2>' + ib('data-act="shuthoot"', 'x', 'Close') + '</div><span class="small">Pick one thing you sell. A rough guess is fine.</span>' +
+    return '<div class="card" id="hootcard"><div class="row"><h2 style="margin:0">Am I charging enough?</h2>' + ib('data-act="shuthoot"', 'x', 'Close') + '</div><span class="small">Pick one thing you sell. A rough guess is fine.</span>' +
       (q.items.length > 1 ? '<div class="chips">' + q.items.map(function (x, i) { return '<button class="pc' + (i === q.at ? ' on' : '') + '" data-hootat="' + i + '" aria-pressed="' + (i === q.at) + '">' + esc(hname(x, i)) + '</button>'; }).join('') + '</div>' : '') +
       '<label class="f">What is it?<input data-hoot="name" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="' + (q.at ? 'Something else you sell' : eg[0]) + '" value="' + esc(it.name) + '"></label><div class="g3">' + f('price', 'You charge', 'For one', '\u00a3') + f('mat', 'It costs you', eg[1], '\u00a3') + f('mins', 'Time', 'Start to finish', '#') + '</div>' +
       (more ? '<div class="g2">' + f('post', 'Postage you pay', 'If any', '\u00a3') + f('fee', 'Selling fees', 'Card, app or stall', '%') + '</div>' : '<button class="lnk noprint" data-act="hootmore">' + ico('plus') + 'Add postage or selling fees</button>') + '</div>' +
@@ -2127,8 +2128,8 @@ if (typeof module !== 'undefined') module.exports = PL;
   function hootShot() {
     var q = hootS(), it = q.items[q.at], o = PL.hoot(it, q.want); if (!o.ok) return null;
     var nm = it.name.trim(), low = /^[A-Z][a-z ]/.test(nm) ? nm.charAt(0).toLowerCase() + nm.slice(1) : nm;
-    return { name: nm || 'worth a hoot', card: function (pounds) {
-      var c = { kick: 'Worth a hoot?', title: nm ? 'What does my ' + low + ' pay me?' : 'What does this pay me?', url: PAGE, foot: 'Before tax, rent and other bills. A planning aid, not advice.' }, t = it.mins >= 120 ? r2(it.mins / 60) + ' hours' : it.mins + ' min', good = q.want > 0 && o.rate >= q.want - 0.005;
+    return { name: nm || 'my price', card: function (pounds) {
+      var c = { kick: 'Am I charging enough?', title: nm ? 'What does my ' + low + ' pay me?' : 'What does this pay me?', url: PAGE, foot: 'Before tax, rent and other bills. A planning aid, not advice.' }, t = it.mins >= 120 ? r2(it.mins / 60) + ' hours' : it.mins + ' min', good = q.want > 0 && o.rate >= q.want - 0.005;
       c.note = pounds ? 'After ' + CARD.about(o.price - o.left) + ' of costs for each one.' : 'After what goes into making one.'; c.small = 'An hour'; c.big = CARD.about(o.rate, q.want); c.rows = [['I charge', p2(o.price)], ['It takes', t]];
       if (q.want > 0) c.rows.push(good ? ['I want an hour to pay', p2(q.want)] : ['To make ' + p2(q.want) + ' an hour, charge', p2(Math.ceil(o.need * 2 - 1e-9) / 2)]); else c.rows.push(['Left for my time', CARD.about(o.left)]);
       if (!pounds) { c.small = 'Is it worth it?'; c.big = q.want > 0 ? (good ? 'Yes' : 'Not yet') : o.left > 0 ? 'It pays' : 'It loses'; c.rows = [['It takes', t]]; if (q.want > 0) c.rows.push(['Of the pay I want', pn(Math.max(0, Math.round(o.rate / q.want * 100)))]); }
@@ -2162,7 +2163,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       (S.shop.sample && !blank ? '<span class="pill">Sample. Type over it.</span>' : '') +
       numBox('q-sales', 'sales', 'What comes in', Q.sales, Math.round(t.sales), 'next') + '<span class="small" id="salesline">' + salesLine(t.sales) + '</span>' + numBox('q-goods', 'goods', Q.goodsLabel, Q.goods, Math.round(t.goods + t.sell), 'next') + partsCard() + groupsCard() + '<hr class="cut">' + numBox('q-bills', 'bills', 'Your monthly bills', Q.bills, Math.round(t.bills), 'go') + billsCard() +
       (pay ? '<span class="small" id="payline">Your own pay, ' + money(pay) + ' a month, is in these bills.</span>' : '') + '</div>';
-    h += leftCard('left') + '<div class="card grp" id="extras"><h2>Extras</h2><div id="nowhoot">' + acc('openhoot', 'owl', 'Worth a hoot?', 'What one thing you sell pays you an hour') + '</div>' + hourCard() + goalCard() + (view !== 'horizon' && !list.length ? '<div id="coming">' + acc('horizon', 'up', 'Costs you know are coming', 'A rent or supplier price rise') + '</div>' : '');
+    h += leftCard('left') + '<div class="card grp" id="extras"><h2>Extras</h2><div id="nowhoot">' + acc('openhoot', 'owl', 'Am I charging enough?', 'What one thing you sell pays you an hour') + '</div>' + hourCard() + goalCard() + (view !== 'horizon' && !list.length ? '<div id="coming">' + acc('horizon', 'up', 'Costs you know are coming', 'A rent or supplier price rise') + '</div>' : '');
     if (view === 'horizon' || list.length) h += '<div class="card" id="coming"><div class="row"><strong>Costs you know are coming</strong>' + (view === 'horizon' ? '' : ib('data-act="horizon"', list.length ? 'pen' : 'plus', list.length ? 'Change the costs that are coming' : 'Add a cost that is coming')) + '</div>';
     if (view === 'horizon') {
       list.forEach(function (c, i) {
@@ -2260,7 +2261,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function slimSet() { var b = document.getElementById('slim'), h = document.getElementById('today'); if (b) b.classList.toggle('on', !!h && h.getBoundingClientRect().bottom < 60); }
   window.addEventListener('scroll', slimSet, { passive: true });
   function changesView() {
-    if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month, then try changes here.</p><button class="btn pri full" data-act="start">Put my numbers in</button></div><div class="card" id="nohoot"><strong>Worth a hoot?</strong><p>Don\u2019t know your totals? Pick one thing you sell and see what it pays you an hour.</p><button class="btn hootb full" data-act="openhoot">' + mark() + 'Check my prices</button></div><div class="card" id="nocalcs">' + '<strong>Got a decision to make?</strong><p>Taking someone on, booking a craft fair or running a sale. One question at a time.</p><a class="btn line full" id="allcalcs" href="https://' + PAGE + '/calculators/?from=app">' + ico('calc') + 'See the calculators</a>' + '</div>';
+    if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month, then try changes here.</p><button class="btn pri full" data-act="start">Put my numbers in</button></div><div class="card" id="nohoot"><strong>Am I charging enough?</strong><p>Don\u2019t know your totals? Pick one thing you sell and see what it pays you an hour.</p><button class="btn hootb full" data-act="openhoot">' + mark() + 'Check my prices</button></div><div class="card" id="nocalcs">' + '<strong>Got a decision to make?</strong><p>Taking someone on, booking a craft fair or running a sale. One question at a time.</p><a class="btn line full" id="allcalcs" href="https://' + PAGE + '/calculators/?from=app">' + ico('calc') + 'See the calculators</a>' + '</div>';
     var L = PL.levers(eff(), 5), t = PL.totals(S.shop), top = L.list[0], pay = ownPay(), o = mixRead(), W = {}, h, RR = PL.reach(eff(), S.reach);
     L.list.forEach(function (l) { W[l.key] = l; });
     h = '<div class="card dark panel" id="today"><div class="row"><div style="min-width:0"><span class="small">You make' + (pay ? ', after your own pay' : '') + ', a month</span><div id="todayv" class="huge ' + cls(o.m.after) + '">' + money(o.m.after) + '</div></div><div class="pbtn">' + ib('data-act="mixreset"' + (mixOn() ? '' : ' style="visibility:hidden"'), 'reset', 'Put every slider back') + ib('data-act="shareopen" id="shareopen"', 'share', 'Share as a picture') + '</div></div>' +
@@ -2308,7 +2309,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     disc = !discOpen ? acc('opendisc', 'tag', 'A discount', 'How much more you would need to sell') : '<div class="card" id="disc"><div class="row"><strong>A discount</strong>' + ib('data-act="shutdisc"', 'x', 'Close') + '</div><div class="row"><span style="display:flex;gap:6px;flex-shrink:0">' + [10, 20, 30].map(function (p) { return '<button class="pc' + (p === dp ? ' on' : '') + '" data-dp="' + p + '" aria-pressed="' + (p === dp) + '">' + p + '%</button>'; }).join('') + '</span></div>' +
       '<p id="discneed">' + (!isFinite(dn) ? 'At ' + dp + '% off, no amount of extra sales makes what you make today.' : 'At ' + dp + '% off, you need to <strong>' + (Math.abs(dn - 1) < 0.005 ? 'sell twice as much' : (Math.abs(dn - 2) < 0.005 ? 'sell three times as much' : 'sell ' + PL.sayNeed(dn) + ' more')) + '</strong> to make the same.') + '</p>' +
       '</div>';
-    h += '<div class="card grp" id="other"><h2>Other decisions</h2>' + acc('openhoot', 'owl', 'Worth a hoot?', 'What one thing you sell pays you an hour') + (aim() === 'buy' ? '' : buyCard()) + (aim() === 'cash' ? '' : cashCardLite()) + disc + '</div><div class="card grp" id="calcs"><h2>Quick calculators</h2><span class="small" style="margin:-4px 0 10px">For one plan or decision at a time.</span>' + calcRows() + '</div>';
+    h += '<div class="card grp" id="other"><h2>Other decisions</h2>' + acc('openhoot', 'owl', 'Am I charging enough?', 'What one thing you sell pays you an hour') + (aim() === 'buy' ? '' : buyCard()) + (aim() === 'cash' ? '' : cashCardLite()) + disc + '</div><div class="card grp" id="calcs"><h2>Quick calculators</h2><span class="small" style="margin:-4px 0 10px">For one plan or decision at a time.</span>' + calcRows() + '</div>';
     return h + '<p class="foot">What each change is worth. Not advice on what to do.</p>';
   }
   function keepCard() {   // one line on Now. The buttons for files are in Settings, unless this browser cannot save.
@@ -2324,7 +2325,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function srow(act, icon, title, line, extra) { return '<button class="acc" data-act="' + act + '"' + (extra || '') + '>' + ico(icon) + '<span><strong>' + title + '</strong>' + (line ? '<span class="small">' + line + '</span>' : '') + '</span></button>'; }
   function howView() {
     return '<h2 style="font-size:24px;font-weight:800">How it works</h2><div class="card"><ol class="how" id="how"><li><b>Now.</b> Put in a normal month: what comes in, what it costs you and your bills.</li><li><b>Next.</b> Move the sliders and watch what you make change.</li><li><b>Check the catch.</b> Put in the sales you could lose, or what new sales cost to win.</li></ol><a class="lnk" id="seepics" href="https://' + PAGE + '/#tour">See it in pictures</a></div>' +
-      '<div class="card" id="howgood"><h3>Good to know</h3><p><strong>Not sure of a figure?</strong> A rough one is fine. Tap Work it out for help.</p><p><strong>Only know your prices?</strong> Try Worth a hoot? under Extras on Now.</p><p><strong>Changing phone?</strong> Save a file in Settings first. Your figures are only on this device.</p><p><strong>Just one question?</strong> There are <a href="https://' + PAGE + '/calculators/" id="seecalcs">free calculators</a> for prices, cash, staff, stalls and more.</p></div>';
+      '<div class="card" id="howgood"><h3>Good to know</h3><p><strong>Not sure of a figure?</strong> A rough one is fine. Tap Work it out for help.</p><p><strong>Only know your prices?</strong> Try \u201cAm I charging enough?\u201d under Extras on Now.</p><p><strong>Changing phone?</strong> Save a file in Settings first. Your figures are only on this device.</p><p><strong>Just one question?</strong> There are <a href="https://' + PAGE + '/calculators/" id="seecalcs">free calculators</a> for prices, cash, staff, stalls and more.</p></div>';
   }
   // What gets counted, worked out from what is on screen. Only the name of the step is sent.
   var had = { month: false, hoot: false };
