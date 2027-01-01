@@ -282,6 +282,9 @@ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/s
 label.ka select{padding:0 26px 0 10px!important;background-position:right 4px center!important}@media(max-width:360px){label.ka select{font-size:16px!important;padding:0 20px 0 6px!important;background-size:18px!important;background-position:right 2px center!important}#app .g2:has(>.ka:last-child){grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
 @media(max-width:360px){#coming .g2:has(>.ka),.hzrow .g2:has(>.ka),#app .g2:has(>.ka){grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)!important}}
 @media(max-width:360px){#app .g2:has(>.ka) input{padding-left:8px!important;font-size:16px}#app .g2:has(>.ka){gap:6px}}
+/* 0.43.2: the first screen is dark from top to bottom, so nothing pale is cut off at the foot of it */
+html:has(.wtop),body:has(.wtop){background:#0c3b3f}html.night:has(.wtop),.night body:has(.wtop){background:#071a1c}main:has(.wtop),#app:has(.wtop){padding-bottom:0!important;min-height:0}.wel:has(.wtop){gap:0}.wtop{border-radius:0;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding-top:20px;padding-bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:none}.wtop .perch{width:74%}.wtop #seehow{margin:-4px 0}.wfoot{margin-top:auto;display:flex;flex-direction:column;gap:3px;text-align:center}.wfoot,.wfoot .small,.wfoot .lnk{color:#cfe9e4;font-size:13px}.wfoot #visitline .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:-13px 0}
+@media(min-width:700px){html:has(.wtop){min-height:100%;background:linear-gradient(170deg,#0c3b3f,#1c6b6c)}body:has(.wtop){background:none!important}.wtop,.night .wtop{background:none;justify-content:center}.wfoot{margin-top:28px}html.night:has(.wtop){background:linear-gradient(170deg,#071a1c,#0f3a3d)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -301,7 +304,7 @@ label.ka select{padding:0 26px 0 10px!important;background-position:right 4px ce
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.43.1';
+  var VERSION = '0.43.2';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1742,8 +1745,8 @@ if (typeof module !== 'undefined') module.exports = PL;
   function welcomeView() {
     return '<div class="wel"><div class="wtop dark"><img class="perch" src="owl-slider.webp" width="927" height="432" alt="" onerror="this.remove()">' + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
-      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Work out my profit</button><button class="btn line full" data-act="wsample">Look at a sample first</button><div class="ormin"><span>Only got a minute?</span></div><button class="btn hootb full" data-act="openhoot">' + mark() + 'Am I charging enough?</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' + '</div>' +
-      '<span class="small">For small businesses. No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + visitLine() + powered() + '</div>';
+      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Work out my profit</button><button class="btn line full" data-act="wsample">Look at a sample first</button><div class="ormin"><span>Only got a minute?</span></div><button class="btn hootb full" data-act="openhoot">' + mark() + 'Am I charging enough?</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' +
+      '<div class="wfoot"><span class="small">No sign-up. Your figures stay on this device.</span>' + visitLine() + '<div class="small" id="cr">A planning aid, not advice. \u00a9 2026 PlanOwl</div></div></div></div>';
   }
   function numBox(id, kind, label, hint, v, next) {
     var locked = !S.shop.sample && !blank && (PL.split(S.shop, kind === 'bills' ? 'costs' : 'lines') || (kind === 'goods' && !!S.shop.parts));
