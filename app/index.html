@@ -271,6 +271,7 @@ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/s
 #app .grp .card>strong:first-child{font-size:17px!important}#hootwant input{border:2px solid #b9cbc8;border-radius:12px}.night #hootwant input{border-color:#4a6d6f}#sbbrand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.inhelp .g2{align-items:end}.inhelp label.f{white-space:nowrap;letter-spacing:-.01em}
 .night select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%237ad3c5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")!important}
 .hootb{white-space:nowrap!important}@media(max-width:340px){.bigger .hootb{font-size:15px!important;padding:0 8px}}
+.ormin{display:flex;align-items:center;gap:12px;margin:6px 0 -2px;color:#d5efea;font-size:16px;font-weight:600}.ormin:before,.ormin:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.28)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -290,7 +291,7 @@ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/s
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.42.0';
+  var VERSION = '0.42.1';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1731,7 +1732,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function welcomeView() {
     return '<div class="wel"><div class="wtop dark"><img class="perch" src="owl-slider.webp" width="927" height="432" alt="" onerror="this.remove()">' + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
-      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Work out my profit</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Am I charging enough?</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' + '</div>' +
+      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Work out my profit</button><button class="btn line full" data-act="wsample">Look at a sample first</button><div class="ormin"><span>Only got a minute?</span></div><button class="btn hootb full" data-act="openhoot">' + mark() + 'Am I charging enough?</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' + '</div>' +
       '<span class="small">For small businesses. No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + visitLine() + powered() + '</div>';
   }
   function numBox(id, kind, label, hint, v, next) {
