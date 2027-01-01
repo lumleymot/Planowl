@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -292,6 +292,8 @@ html:has(.wtop),body:has(.wtop){background:#0c3b3f}html.night:has(.wtop),.night 
 .kindrow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;font-size:16px;font-weight:600;color:var(--ink)}.kindrow select{min-height:48px;font-size:17px;padding:0 14px;width:100%}#who h2{margin:0;grid-column:1/-1}#who>.small{grid-column:1/-1;margin-top:-6px}
 #who>label.f{grid-column:1/-1}
 @media(max-width:360px){#who select,.kindrow select{font-size:16px!important;padding:0 28px 0 10px!important;background-position:right 6px center!important}}
+.keepnote{display:flex;flex-direction:column;gap:12px;text-align:left}.keepnote p{margin:0;font-size:15px}#savecard:has(.keepnote){display:flex;flex-direction:column;align-items:stretch;gap:12px}
+#savecard:has(.keepnote)>span,#savecard:has(#copyline)>span{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}#savecard:has(#copyline){display:flex;flex-direction:column;gap:4px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -311,7 +313,7 @@ html:has(.wtop),body:has(.wtop){background:#0c3b3f}html.night:has(.wtop),.night 
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.45.0';
+  var VERSION = '0.46.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1534,6 +1536,14 @@ if (typeof module !== 'undefined') module.exports = PL;
     } catch (err) { /* a damaged copy is ignored */ }
   })();
   var KEY = 'profit-levers-save-1', NKEY = 'profit-levers-name-1', storeOK = true, lastKept = null, keptAt = null, back = false;
+  // Safari, and every browser on an iPhone, can clear what a site has saved after seven days of use without a visit. An app on the home screen is left alone, but it starts empty, as it keeps its own figures. So the safe step is a copy.
+  var CKEY = 'profit-levers-copy-1';
+  function canClear() { try { var u = navigator.userAgent, app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); return !FULL && !inClaude && !app && (ios || (/Safari\//.test(u) && !/Chrom|Edg|OPR|Android/.test(u))); } catch (e) { return false; } }
+  function copied() { try { return localStorage.getItem(CKEY) || ''; } catch (e) { return ''; } }
+  function keepNote() {
+    if (S.shop.sample || blank || !storeOK || !canClear()) return ''; var c = copied();
+    return c ? '<span class="small" id="copyline">Copy saved ' + when(c) + '. Save another if your figures change.</span>' : '<div class="card keepnote" id="keepnote"><p><strong>Keep your figures safe.</strong> Safari can clear them if you do not open PlanOwl for a week. Save a copy and you can always open it again.</p><button class="btn line full" data-act="save">' + ico('file') + 'Save a copy</button></div>';
+  }
   function persist() {
     try {
       if (S.shop.sample) { if (lastKept !== null) localStorage.removeItem(KEY); lastKept = null; keptAt = null; storeOK = true; if (pendName) localStorage.setItem(NKEY, pendName); else localStorage.removeItem(NKEY); return; }
@@ -1934,6 +1944,9 @@ if (typeof module !== 'undefined') module.exports = PL;
   function hname(x, i) { return x.name || 'Piece ' + (i + 1); }
   function p2(x) { return pf(r2(x), '\u00a3').replace('-', '\u2212'); }
   var HEG = { shop: ['Scented candle', 'What it costs you to buy'], online: ['Gift set', 'Stock and packaging'], cafe: ['Carrot cake', 'Ingredients and box'], service: ['Boiler service', 'Materials and fuel'], maker: ['Oak serving board', 'Wood, oil, box'] };
+  // Kinds of service that sit straight in What you do, so nobody has to know they count as a service.
+  var STRAIGHT = { trades: 'Trades', childcare: 'Childcare' };
+  function onTheRoad() { return S.shop.type === 'service' && (!S.shop.sub || S.shop.sub === 'trades' || S.shop.sub === 'cleaning'); }
   function caring() { return S.shop.type === 'service' && S.shop.sub === 'childcare'; }
   function htime(m) { return m === 60 ? 'an hour' : m >= 120 ? r2(m / 60) + ' hours' : m + ' min'; }
   function hall(it) { return 'For all ' + it.qty + ', in ' + htime(it.mins); }
@@ -1942,6 +1955,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (!o.ok) return '<strong>What you make an hour</strong><span class="small">Shows once there is a price and a time.</span>';
     h = wrow(caring() ? 'Fee for one child' : 'Sells for', p2(o.price)) + (it.mat ? wrow(caring() ? 'Food and activities' : 'What goes into it', p2(-it.mat)) : '') + (it.post ? wrow('Postage', p2(-it.post)) : '') + (it.fee ? wrow('Selling fees', p2(-o.fee)) : '') + wrow('<strong>' + (caring() ? 'Left for each child' : it.qty > 1 || o.perHour > 1.005 ? 'Left on each' : 'Left for your time') + '</strong>', p2(o.left)) + (it.qty > 1 ? wrow(hall(it), p2(o.left * it.qty)) : o.perHour > 1.005 ? wrow('How many in an hour', hmany(o)) : '');
     if (!it.mat && !it.post && !it.fee) h += '<span class="small" id="hootbare">No costs in yet. What it costs you comes off this.</span>';
+    if (onTheRoad() && !(o.perHour >= 4)) h += '<span class="small" id="hootroad">Count the drive, the quote and the messages in the time.</span>';
     if (o.perHour >= 4 && !caring()) h += '<span class="small" id="hootpace">That is ' + hmany(o) + ' an hour without a break. Add time for setting up, packing and messages.</span>';
     return '<span>You make</span><div id="hootrate" class="hrate ' + (o.left < 0 ? 'neg' : '') + '">' + p2(o.rate) + ' <small>an hour</small></div>' + h;
   }
@@ -1960,7 +1974,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (S.shop.sample) eg = blank || !seen() ? HEG.maker : eg;
     return '<div class="card" id="hootcard"><div class="row"><h2 style="margin:0">Am I charging enough?</h2>' + ib('data-act="shuthoot"', 'x', 'Close') + '</div><span class="small">' + (cc ? 'Put in an hour or a full day. A rough guess is fine.' : 'Pick one thing you sell. A rough guess is fine.') + '</span>' +
       (q.items.length > 1 ? '<div class="chips">' + q.items.map(function (x, i) { return '<button class="pc' + (i === q.at ? ' on' : '') + '" data-hootat="' + i + '" aria-pressed="' + (i === q.at) + '">' + esc(hname(x, i)) + '</button>'; }).join('') + '</div>' : '') +
-      '<label class="f">What is it?<input data-hoot="name" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="' + (q.at ? 'Something else you sell' : eg[0]) + '" value="' + esc(it.name) + '"></label><div class="g3">' + f('price', 'You charge', cc ? 'For one child' : 'For one', '\u00a3') + f('mat', 'It costs you', eg[1], '\u00a3') + f('mins', 'Time', cc ? '60 is an hour' : 'Start to finish', '#') + (cc ? f('qty', 'Children at once', 'In that time', '#') : '') + '</div>' +
+      '<label class="f">What is it?<input data-hoot="name" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="' + (q.at ? 'Something else you sell' : eg[0]) + '" value="' + esc(it.name) + '"></label><div class="g3">' + f('price', 'You charge', cc ? 'For one child' : 'For one', '\u00a3') + f('mat', 'It costs you', eg[1], '\u00a3') + f('mins', 'Time', cc ? '60 is an hour' : onTheRoad() ? 'The job and the drive' : 'Start to finish', '#') + (cc ? f('qty', 'Children at once', 'In that time', '#') : '') + '</div>' +
       (more ? '<div class="g3">' + (cc ? '' : f('qty', 'How many you get', 'In one batch', '#')) + (cc ? '' : f('post', 'Postage you pay', 'For one, if any', '\u00a3')) + f('fee', cc ? 'Payment fees' : 'Selling fees', cc ? 'If you pay any' : 'Card, app or stall', '%') + '</div>' : '<button class="lnk noprint" data-act="hootmore">' + ico('plus') + (cc ? 'Add payment fees' : 'Add a batch, postage or fees') + '</button>') + '</div>' +
       '<div class="card tint"><div id="hootans" aria-live="polite">' + hootAns() + '</div><div id="hootwant"' + (good ? '' : ' hidden') + '><div class="row"><label for="h-want">I want an hour to pay</label>' + nin('id="h-want" data-hoot="want"', q.want || '', '\u00a3') + '</div><p id="hootneed">' + hootNeed() + '</p></div><button class="btn line full" id="hootshare" data-act="shareopen"' + (good && !shareOn ? '' : ' hidden') + '>' + ico('share') + 'Share this answer</button></div>' + shareBox() +
       '<div class="card" id="hootrank"' + (hootRank() ? '' : ' hidden') + '>' + hootRank() + '</div>' + (q.items.length < 4 ? '<button class="btn line full" data-act="addhoot"' + (PL.hoot(q.items[q.items.length - 1]).ok ? '' : ' hidden') + '>' + ico('plus') + 'Compare another</button>' : '') +
@@ -2193,7 +2207,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var t = PL.totals(S.shop), Q = qw(), T = PL.TYPES, pay = ownPay(), list = S.horizon || [], h = '';
     if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>';
     // The numbers come first. What you do is asked with them, as it words the boxes. The rest about the business sits under the answer. On coming back it is one line, and changing it shows what you do as well.
-    var fresh = folded.who === undefined, care = S.shop.type === 'service' && S.shop.sub === 'childcare', kinds = '<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type && !care ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + '<option value="childcare"' + (care ? ' selected' : '') + '>Childcare</option></select>';   // a kind of service, put here so it is easy to find
+    var fresh = folded.who === undefined, own1 = S.shop.type === 'service' && STRAIGHT[S.shop.sub] ? S.shop.sub : '', kinds = '<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type && !own1 ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + Object.keys(STRAIGHT).map(function (k) { return '<option value="' + k + '"' + (k === own1 ? ' selected' : '') + '>' + STRAIGHT[k] + '</option>'; }).join('') + '</select>';   // a kind of service, put here so it is easy to find
     var who = folded.who && !blank && !S.shop.sample ? whoLine() : '<div class="card who" id="who"><h2>About your business</h2><span class="small">' + (fresh ? 'Optional. ' : '') + 'It tailors the questions and ideas.</span><label class="f" style="grid-column:1/-1;flex:1 0 100%">Business name<input id="a-name" data-about="name" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="Optional" value="' + esc(S.shop.sample ? pendName : S.shop.name) + '"></label>' +
       (fresh ? '' : '<label class="f" style="grid-column:1/-1;flex:1 0 100%">What you do' + kinds + '</label>') + '<label class="f">More exactly<select id="subkind" data-subsel="1"><option value="">Any</option>' + (SUBS[S.shop.type] || []).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === S.shop.sub ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label><label class="f" style="grid-column:1/-1;flex:1 0 100%">Start with<select id="aim" data-aim="1">' + AIMS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === aim() ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>';
     h += '<div class="card" id="month"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures. Leave VAT out.</span>' + (fresh ? '<label class="kindrow"><span>What you do</span>' + kinds + '</label>' : '') +
@@ -2350,7 +2364,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     return h + '<p class="foot">What each change is worth. Not advice on what to do.</p>';
   }
   function keepCard() {   // one line on Now. The buttons for files are in Settings, unless this browser cannot save.
-    return '<div class="' + (!storeOK && !S.shop.sample ? 'card caution' : 'kept') + ' noprint" id="savecard">' + (S.shop.sample ? 'Your figures save on this device as you type.' : (!storeOK ? '<p><strong>This browser cannot save on this device.</strong> Save a file before you close, or your figures will be lost.</p><button class="btn full" data-act="save">' + ico('file') + 'Save a file</button>' : ico('tick') + 'Saved on this device' + (keptAt ? ', ' + when(keptAt) : ''))) + '</div>';
+    return '<div class="' + (!storeOK && !S.shop.sample ? 'card caution' : 'kept') + ' noprint" id="savecard">' + (S.shop.sample ? 'Your figures save on this device as you type.' : (!storeOK ? '<p><strong>This browser cannot save on this device.</strong> Save a file before you close, or your figures will be lost.</p><button class="btn full" data-act="save">' + ico('file') + 'Save a file</button>' : '<span>' + ico('tick') + 'Saved on this device' + (keptAt ? ', ' + when(keptAt) : '') + '</span>' + keepNote())) + '</div>';
   }
   // ---- Settings ----
   var setFrom = 'start', setY = 0, clearAsk = false;
@@ -2381,7 +2395,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var h = '<h2 style="font-size:24px;font-weight:800">Settings</h2>' + (note ? '<div class="card tint" role="status" id="setnote"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>' : '');
     h += '<div class="card"><h3>Look</h3>' + seg('look', [['light', 'Light'], ['night', 'Night owl'], ['auto', 'Match phone']], look) + '<span class="small">Night owl is dark mode.</span><h3>Text size</h3>' + seg('size', [['normal', 'Normal'], ['big', 'Larger']], big ? 'big' : 'normal') + '</div>';
     h += '<div class="card grp" id="setdata"><h3>Your figures</h3><span class="small" style="padding:4px 0 10px">' + (S.shop.sample ? 'You are looking at sample figures.' : (storeOK ? 'Saved on this device' + (keptAt ? ', ' + when(keptAt) : '') + '. Nowhere else.' : 'This browser cannot save. Use a file.')) + '</span>' +
-      srow('save', 'file', 'Save a file', 'To keep a copy or move to another device') + srow('load', 'open', 'Open a file', 'Replaces what is here now') +
+      srow('save', 'file', 'Save a file', 'To keep a copy or move to another device') + srow('load', 'open', 'Open a file', 'Replaces what is here now') + (canClear() ? '<span class="small" id="homenote" style="padding:10px 0">On an iPhone, PlanOwl on your home screen keeps figures for good. It starts empty, so save a file here first, add it from the Share button, then open the file there.</span>' : '') +
       (S.shop.sample ? '' : (clearAsk ? '<div class="sure" id="sure"><strong>Clear all your figures?</strong><span class="small">This cannot be undone. Save a file first if you may want them back.</span><div class="g2"><button class="btn" data-act="clearno">Keep them</button><button class="btn danger" data-act="clear">Clear all</button></div></div>' : srow('clearask', 'bin', 'Clear all figures', 'Start again from nothing', ' id="clearrow"'))) + '</div>';
     h += '<div class="card grp"><h3 style="margin-bottom:8px">Sharing</h3>' + srow('tell', 'share', 'Tell someone about PlanOwl', 'Sends the link, not your figures') + (CONTACT ? '<a class="acc" id="hoot" href="mailto:' + esc(CONTACT) + '?subject=' + encodeURIComponent('PlanOwl: feedback') + '">' + ico('mail') + '<span><strong>Give us a hoot</strong><span class="small">Feedback, or something not working</span></span></a>' : '') + '</div>';
     if (VISITS.live()) h += '<div class="card" id="setvisits"><h3>Count my visits</h3>' + seg('visits', [['on', 'Yes'], ['off', 'No']], VISITS.off() ? 'off' : 'on') + '<span class="small">We count visits and which parts get used, with GoatCounter. No cookies. Never your figures or your name.</span></div>';
@@ -2693,7 +2707,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'try') setLever('disc', parseFloat(b.dataset.val));
     else if (a === 'addline') { S.shop.lines.push({ name: 'New ' + words().item, price: 10, cost: 5, units: 100 }); S.shop.sample = false; S.shop.example = false; }
     else if (a === 'sample') { keep('Reset to the sample ' + PL.TYPES[S.shop.type].label.toLowerCase() + '.'); S = PL.template(S.shop.type); more = {}; view = 'main'; window.scrollTo(0, 0); }
-    else if (a === 'clear') { keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; detOpen = { lines: false, costs: false, parts: false }; buyOpen = goalOpen = cashOpen = shareOn = false; mixReset(); testOn = -1; withCosts = false; discOpen = clearAsk = false; view = 'start'; if (!FULL) { blank = true; part = {}; note = null; undoState = null; } window.scrollTo(0, 0); }
+    else if (a === 'clear') { try { localStorage.removeItem(CKEY); } catch (err) { /* nothing was kept */ } keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; detOpen = { lines: false, costs: false, parts: false }; buyOpen = goalOpen = cashOpen = shareOn = false; mixReset(); testOn = -1; withCosts = false; discOpen = clearAsk = false; view = 'start'; if (!FULL) { blank = true; part = {}; note = null; undoState = null; } window.scrollTo(0, 0); }
     else if (a === 'save') return save();
     else if (a === 'load') return file.click();
     else if (a === 'print') { if (inClaude) { note = { text: 'Printing is not available here.' }; draw(); return; } if (!FULL) { view = 'levers'; draw(); } try { window.print(); } catch (err) { note = { text: 'Printing is not available here.' }; } if (!FULL) { view = 'more'; } draw(); return; }
@@ -2770,7 +2784,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (d.p !== undefined && S.shop.parts) { editPart(d, t); setTimeout(draw, 0); return; }
     if (d.hoot) { hootEdit(t); keepHoot(); persist(); setTimeout(draw, 0); return; }
     if (d.subsel) { if (t.value) S.shop.sub = t.value; else delete S.shop.sub; freshIdeas(); draw(); return; }
-    if (d.kindsel) { var care = t.value === 'childcare', bk = care ? 'service' : t.value; if (care) setTimeout(function () { S.shop.sub = 'childcare'; freshIdeas(); draw(); }, 0); if (S.shop.sample) { var kS = { h: S.help, z: S.horizon }, kX = { buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim, reach: S.reach, hours: S.hours, hoot: S.hoot }; S = Object.assign(PL.template(bk), kX); if (pendName) S.shop.name = pendName; if (kS.h) S.help = kS.h; S.horizon = kS.z || []; } else if (PL.TYPES[bk]) { S.shop.type = bk; delete S.shop.sub; freshIdeas(); } draw(); return; }
+    if (d.kindsel) { var near = STRAIGHT[t.value] ? t.value : '', bk = near ? 'service' : t.value; if (near) setTimeout(function () { S.shop.sub = near; freshIdeas(); draw(); }, 0); if (S.shop.sample) { var kS = { h: S.help, z: S.horizon }, kX = { buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim, reach: S.reach, hours: S.hours, hoot: S.hoot }; S = Object.assign(PL.template(bk), kX); if (pendName) S.shop.name = pendName; if (kS.h) S.help = kS.h; S.horizon = kS.z || []; } else if (PL.TYPES[bk]) { S.shop.type = bk; delete S.shop.sub; freshIdeas(); } draw(); return; }
     if (d.about) { var nm = t.value.trim().slice(0, 60); if (S.shop.sample) { pendName = nm; S.shop.name = nm || PL.template(S.shop.type).shop.name; } else if (nm) S.shop.name = nm; }
     else if (d.hz !== undefined) {
       var hc = S.horizon[parseInt(d.hz, 10)];
@@ -2818,6 +2832,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     a.download = fname;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    if (!S.shop.sample) try { localStorage.setItem(CKEY, new Date().toISOString()); } catch (e) { /* the note stays */ }
     note = { text: 'Saved as ' + a.download + '. Look in your downloads.' }; draw();
   }
   file.addEventListener('change', function () {
