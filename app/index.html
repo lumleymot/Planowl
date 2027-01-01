@@ -285,6 +285,13 @@ label.ka select{padding:0 26px 0 10px!important;background-position:right 4px ce
 /* 0.43.2: the first screen is dark from top to bottom, so nothing pale is cut off at the foot of it */
 html:has(.wtop),body:has(.wtop){background:#0c3b3f}html.night:has(.wtop),.night body:has(.wtop){background:#071a1c}main:has(.wtop),#app:has(.wtop){padding-bottom:0!important;min-height:0}.wel:has(.wtop){gap:0}.wtop{border-radius:0;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding-top:20px;padding-bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:none}.wtop .perch{width:74%}.wtop #seehow{margin:-4px 0}.wfoot{margin-top:auto;display:flex;flex-direction:column;gap:3px;text-align:center}.wfoot,.wfoot .small,.wfoot .lnk{color:#cfe9e4;font-size:13px}.wfoot #visitline .lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;margin:-13px 0}
 @media(min-width:700px){html:has(.wtop){min-height:100%;background:linear-gradient(170deg,#0c3b3f,#1c6b6c)}body:has(.wtop){background:none!important}.wtop,.night .wtop{background:none;justify-content:center}.wfoot{margin-top:28px}html.night:has(.wtop){background:linear-gradient(170deg,#071a1c,#0f3a3d)}}
+/* 0.44.0 */
+#app #seecalcs{color:#0b6b66;font-weight:600}.night #app #seecalcs{color:#7ad3c5}
+#app .grp .card>strong:first-child:not(.row strong),#app .grp .card>.row:first-child>strong:first-child,#goalread>.row:first-child>strong{font:800 19px/1.25 Nunito,system-ui,sans-serif!important}
+#reach>.row:not(:first-child) strong{font:600 16px/1.3 inherit;font-family:inherit;color:inherit}
+.kindrow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;font-size:16px;font-weight:600;color:var(--ink)}.kindrow select{min-height:48px;font-size:17px;padding:0 14px;width:100%}#who h2{margin:0;grid-column:1/-1}#who>.small{grid-column:1/-1;margin-top:-6px}
+#who>label.f{grid-column:1/-1}
+@media(max-width:360px){#who select,.kindrow select{font-size:16px!important;padding:0 28px 0 10px!important;background-position:right 6px center!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -304,7 +311,7 @@ html:has(.wtop),body:has(.wtop){background:#0c3b3f}html.night:has(.wtop),.night 
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.43.2';
+  var VERSION = '0.44.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1930,6 +1937,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var q = hootS(), it = q.items[q.at], o = PL.hoot(it, q.want), h;
     if (!o.ok) return '<strong>What you make an hour</strong><span class="small">Shows once there is a price and a time.</span>';
     h = wrow('Sells for', p2(o.price)) + (it.mat ? wrow('What goes into it', p2(-it.mat)) : '') + (it.post ? wrow('Postage', p2(-it.post)) : '') + (it.fee ? wrow('Selling fees', p2(-o.fee)) : '') + wrow('<strong>' + (o.perHour > 1.005 ? 'Left on each' : 'Left for your time') + '</strong>', p2(o.left)) + (o.perHour > 1.005 ? wrow('How many in an hour', hmany(o)) : '');
+    if (!it.mat && !it.post && !it.fee) h += '<span class="small" id="hootbare">No costs in yet. What it costs you comes off this.</span>';
     if (o.perHour >= 4) h += '<span class="small" id="hootpace">That is ' + hmany(o) + ' an hour without a break. Add time for setting up, packing and messages.</span>';
     return '<span>You make</span><div id="hootrate" class="hrate ' + (o.left < 0 ? 'neg' : '') + '">' + p2(o.rate) + ' <small>an hour</small></div>' + h;
   }
@@ -1981,14 +1989,14 @@ if (typeof module !== 'undefined') module.exports = PL;
       var span = (y ? y + (y === 1 ? ' year' : ' years') : '') + (y && mo ? ' and ' : '') + (mo ? mo + (mo === 1 ? ' month' : ' months') : '');
       h += '<div class="res" id="buyres"><span>' + (late ? 'It does not pay for itself' : 'It pays for itself in') + '</span><strong id="buyback">' + (late ? 'Not in the ' + yrs + ' it lasts' : span) + '</strong><span id="buygain">' + (Math.round(r.gain) === 0 ? 'Over ' + yrs + ' it comes out even.' : 'Over ' + yrs + ' you end up ' + money(Math.abs(r.gain)) + (r.gain > 0 ? ' better off.' : ' worse off.')) + '</span></div>' +
         (b.loan ? '<span class="small" id="buyloan">Repayments of ' + money(r.pay) + ' a month for ' + r.n + ' months. Interest adds ' + money(r.interest) + '. While you repay, it ' + (r.during >= 0 ? 'leaves you ' + money(r.during) + ' a month up.' : 'costs you ' + money(-r.during) + ' a month more than it brings in.') + '</span>' : '') +
-        '<span class="small" id="buyneed">It needs to bring in at least ' + money(Math.ceil(r.need - 1e-9)) + ' a month to pay its way. Before tax.</span>' + prem('ways', 'Compare with a lease');
+        '<span class="small" id="buyneed">It needs to bring in at least ' + money(Math.ceil(r.need - 1e-9)) + ' a month to pay its way. Before tax.</span>';
     } else if (b.cost > 0) {   // the cost alone is enough to say what it has to earn
       var q = PL.buy(b), ys = b.years + (b.years === 1 ? ' year' : ' years');
       h += '<div class="res" id="buyres"><span>To pay for itself it must bring in</span><strong id="buymust">' + money(Math.ceil(q.need - 1e-9)) + ' a month</strong><span>That is over the ' + ys + ' it will last. Before tax.</span></div>' + (b.loan ? '<span class="small" id="buyloan">Repayments of ' + money(q.pay) + ' a month for ' + q.n + ' months. Interest adds ' + money(q.interest) + '.</span>' : '') + '<span class="small" id="buywait">Put in the extra profit you expect, to see how long it takes.</span>';
     } else h += '<span class="small" id="buywait">Put in what it costs to start.</span>';
     return h + '</div>';
   }
-  var AIMS = [['see', 'See where I stand'], ['target', 'Reach a profit target'], ['buy', 'Decide on buying something'], ['cash', 'Check my cash will last']], goalOpen = false, cashOpen = false;
+  var AIMS = [['see', 'See where I stand'], ['target', 'Reach a profit target'], ['buy', 'Decide on a purchase'], ['cash', 'Check my cash will last']], goalOpen = false, cashOpen = false;
   function aim() { return S.aim || 'see'; }
   function goalCard() {
     var g = PL.cleanGoal(S.goal), open = goalOpen || g.amt > 0 || aim() === 'target';
@@ -2015,9 +2023,9 @@ if (typeof module !== 'undefined') module.exports = PL;
     var g = PL.cleanGoal(S.goal); if (!(g.amt > 0)) return '';
     var r = PL.goal(eff(), g), late = incl() ? ', with the costs that are coming' : '', per = g.per === 'year' ? ' a year' : ' a month', x = g.per === 'year' ? 12 : 1, gap = Math.round(r.gap * x), h = '<div class="card" id="goalread"><div class="row"><strong style="font-size:16px">Your target</strong><strong style="white-space:nowrap">' + money(g.amt) + per + '</strong></div><div class="trk"><i style="width:' + Math.max(0, Math.min(100, r.now / r.want * 100)) + '%"></i></div>';
     if (gap <= 0) return h + '<p id="goalgap"><strong>You are there.</strong> You make ' + money(r.now * x) + per + late + (gap < 0 ? ', ' + money(-gap) + ' over.' : '.') + '</p></div>';
-    h += '<p id="goalgap">You make ' + money(r.now * x) + per + late + '. <strong>' + money(gap) + ' to find.</strong></p><span class="small">Any one of these gets you there. Tap one to set its slider.</span>';
+    h += '<p id="goalgap">' + (late ? 'You make ' : 'Today you make ') + money(r.now * x) + per + late + '. <strong>' + money(gap) + ' to find.</strong></p><span class="small">Any one of these gets you there. Tap one to set its slider.</span>';
     [['price', 'Raise prices by'], ['volume', 'Sell this much more'], ['goods', 'Pay less for what you sell'], ['bills', 'Cut your bills by']].forEach(function (c) { var v = r[c[0]], no = !isFinite(v) || ((c[0] === 'goods' || c[0] === 'bills') && v > 1); h += no ? wrow(c[1], '<span data-goalneed="' + c[0] + '">Not enough alone</span>') : '<button class="gset" data-goalset="' + c[0] + '" data-v="' + PL.showTenth(v) + '"' + (PL.showTenth(v) > 100 ? ' disabled' : '') + '><span>' + c[1] + '</span><strong data-goalneed="' + c[0] + '">' + p1(PL.showTenth(v)) + '</strong></button>'; });
-    return h + prem('targets', 'Split it by month and product') + '</div>';
+    return h + '</div>';
   }
   function cashCardLite() {
     var k = PL.cleanBank(S.bank), b = PL.cleanBuy(S.buy), h = '<div class="card" id="cashlite"><div class="row"><strong style="font-size:16px">Will your cash last?</strong>' + (cashOpen ? ib('data-act="shutcash"', 'x', 'Close') : '') + '</div>';
@@ -2026,9 +2034,9 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (b.cost > 0) h += '<label style="display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px"><input type="checkbox" data-bank="buy"' + (k.buy ? ' checked' : '') + ' style="width:22px;height:22px"> Include ' + esc(b.name || 'what you are thinking of buying') + ', ' + money(b.cost) + (b.loan ? ' on a loan' : '') + '</label>';
     if (k.set) {
       var r = PL.bank(S.shop, S.horizon, k, S.buy), mx = Math.max.apply(null, r.months.map(Math.abs).concat([1])), now = new Date().getMonth(), mn = function (m) { return PL.MONTHS[(now + m) % 12]; }, neg = r.months.some(function (x) { return x < 0; });
-      h += '<div class="res"><span>' + (r.open < 0 ? 'You start overdrawn' : r.dry ? 'On these figures it runs out in' : 'It lasts the 12 months') + '</span><strong id="cashdry">' + (r.open < 0 ? (r.end >= 0 ? 'Back above nil by ' + mn(r.months.findIndex(function (x) { return x >= 0; }) + 1) : 'Still overdrawn in a year') : r.dry ? mn(r.dry) : money(r.end) + ' in a year') + '</strong><span id="cashlow">Lowest point: ' + money(r.low.bal) + (r.low.m ? ', in ' + mn(r.low.m) : ', today') + '.</span></div>' +
+      h += '<div class="res"><span>' + (r.open < 0 ? 'You start overdrawn' : r.dry ? 'On these figures it runs out in' : 'It lasts the 12 months') + '</span><strong id="cashdry">' + (r.open < 0 ? (r.end >= 0 ? 'Back above nil by ' + mn(r.months.findIndex(function (x) { return x >= 0; }) + 1) : 'Still overdrawn in a year') : r.dry ? mn(r.dry) : money(r.end) + ' in a year') + '</strong><span id="cashlow">Lowest point: ' + money(r.low.bal) + (r.low.m ? ', in ' + mn(r.low.m) : ', today') + '.</span><span id="cashnote">' + (ownPay() ? 'Before tax.' : r.dry || r.end < 0 ? 'Before tax, and sooner if you take any pay out.' : 'If you take no pay out, and before tax.') + '</span></div>' +
         '<div class="cbar" role="img" aria-label="Money in the bank each month, from ' + money(r.months[0]) + ' to ' + money(r.end) + '">' + r.months.map(function (x) { return '<i class="' + (x < 0 ? 'neg' : '') + '" style="height:' + Math.max(2, Math.abs(x) / mx * (neg ? 36 : 72)) + 'px;' + (neg ? (x < 0 ? 'margin-bottom:' + (36 - Math.max(2, Math.abs(x) / mx * 36)) + 'px' : 'margin-bottom:36px') : '') + '"></i>'; }).join('') + '</div><div class="row small"><span>' + mn(1).slice(0, 3) + ' ' + money(r.months[0]) + '</span><span>' + mn(12).slice(0, 3) + ' ' + money(r.end) + '</span></div>' +
-        '<span class="small">Every month is a normal month, paid on the spot, with the costs you know are coming. No tax or VAT.' + (ownPay() ? '' : ' If you draw your own pay on top of your bills, your cash will be lower.') + '</span>' + prem('season', 'Add busy and quiet months');
+        '<span class="small">Every month is a normal month, paid on the spot, with the costs you know are coming. No tax or VAT.</span>';
     } else h += '<span class="small">Put in what is in the bank to see the 12 months.</span>';
     return h + '</div>';
   }
@@ -2046,7 +2054,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   IC.ppack = soft('<path d="M2.500 11.500h19v7a2 2 0 01-2 2h-15a2 2 0 01-2-2z"/>') + '<path d="M2.500 11.500V7a2 2 0 012-2h4l2 2.300h9a2 2 0 012 2v9.200a2 2 0 01-2 2h-15a2 2 0 01-2-2zM2.500 11.500h19"/><path d="M8.500 17.700v-1.500M12 17.700v-3.200M15.500 17.700v-2.300" stroke-width="2"/>';
   IC.nest = '<path d="M3 12c1 5 4.500 7.500 9 7.500s8-2.500 9-7.500zM6 15.500h12"/><path d="M7 9.500a2 2.600 0 014 0M13 9.500a2 2.600 0 014 0"/>'; IC.eye = '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>'; IC.target = '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1"/>';
   function premView() {
-    return '<div class="card dark phero pshort" id="prem"><span class="pill">' + ico('lock') + 'Paid, not open yet</span><h2>Premium will be a paid upgrade</h2><p>What you use now stays free. These will be behind a paywall. Prices are not set.</p></div>' +
+    return '<div class="card dark phero pshort" id="prem"><span class="pill">' + ico('lock') + 'Paid, not open yet</span><h2>Premium will be a paid upgrade</h2><p>What you use now stays free. These will be paid extras. Prices are not set.</p></div>' +
       '<div class="card" id="premlist"><h3>Premium</h3><div class="pgrid">' + PREM.map(function (x) { return '<div class="pi ' + x[4] + (premAt === x[0] ? ' at' : '') + '" id="prem' + x[0] + '"><span>' + ico(x[1]) + '</span><div><strong>' + x[2] + '</strong><small>' + x[3] + '</small></div></div>'; }).join('') + '</div></div>' +
       '<div class="card" id="premplus"><h3>Premium+</h3><p class="ps">Everything in Premium, with one to one help on your numbers and your plan.</p>' + (CONTACT ? '' : '<p class="ps askl" id="ask">' + ico('mail') + 'Enquiries open soon.</p>') + '</div>' + (CONTACT ? askCard() : '');
   }
@@ -2152,7 +2160,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var nm = it.name.trim(), low = /^[A-Z][a-z ]/.test(nm) ? nm.charAt(0).toLowerCase() + nm.slice(1) : nm;
     return { name: nm || 'my price', card: function (pounds, each) {
       var c = { kick: 'Am I charging enough?', title: nm ? 'What does my ' + low + ' pay me?' : 'What does this pay me?', url: PAGE, foot: 'Before tax, rent and other bills. A planning aid, not advice.' }, t = it.mins >= 120 ? r2(it.mins / 60) + ' hours' : it.mins + ' min', good = q.want > 0 && o.rate >= q.want - 0.005, fast = o.perHour > 1.005; if (it.qty > 1) t += ' for ' + it.qty;
-      c.note = pounds ? 'After ' + CARD.about(o.price - o.left) + ' of costs' + (fast && q.want > 0 ? ', ' + CARD.about(o.left) + ' is left on each.' : ' each.') : 'After what goes into making one.'; c.small = 'An hour'; c.big = CARD.about(o.rate, q.want); c.rows = [['I charge', p2(o.price)], fast ? ['How many in an hour', hmany(o)] : ['It takes', t]];
+      c.note = o.price - o.left < 0.005 ? 'No costs taken off.' : pounds ? 'After ' + CARD.about(o.price - o.left) + ' of costs' + (fast && q.want > 0 ? ', ' + CARD.about(o.left) + ' is left on each.' : ' each.') : 'After what goes into making one.'; c.small = 'An hour'; c.big = CARD.about(o.rate, q.want); c.rows = [['I charge', p2(o.price)], fast ? ['How many in an hour', hmany(o)] : ['It takes', t]];
       if (q.want > 0) c.rows.push(good ? ['I want an hour to pay', p2(q.want)] : ['To make ' + p2(q.want) + ' an hour, charge', p2(Math.ceil(o.need * 2 - 1e-9) / 2)]); else if (fast) c.rows.splice(1, 0, ['Left on each', CARD.about(o.left)]); else c.rows.push(['Left for my time', CARD.about(o.left)]);
       if (pounds && each) { c.title = nm ? 'What do I make on my ' + low + '?' : 'What do I make on each one?'; c.note = 'Before paying for my time.'; c.small = 'Left on each'; c.big = CARD.about(o.left); c.rows = [['I charge', p2(o.price)], ['It costs me', CARD.about(o.price - o.left)], ['It takes', t]]; }
       if (!pounds) { c.small = 'Is it worth it?'; c.big = q.want > 0 ? (good ? 'Yes' : 'Not yet') : o.left > 0 ? 'It pays' : 'It loses'; c.rows = [['It takes', t]]; if (q.want > 0) c.rows.push(['Of the pay I want', pn(Math.max(0, Math.round(o.rate / q.want * 100)))]); }
@@ -2180,13 +2188,15 @@ if (typeof module !== 'undefined') module.exports = PL;
   function numbersView() {
     var t = PL.totals(S.shop), Q = qw(), T = PL.TYPES, pay = ownPay(), list = S.horizon || [], h = '';
     if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>';
-    h += folded.who && !blank && !S.shop.sample ? whoLine() : '<div class="card who" id="who"><label class="f" style="grid-column:1/-1;flex:1 0 100%">Business name<input id="a-name" data-about="name" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="Optional" value="' + esc(S.shop.sample ? pendName : S.shop.name) + '"></label>' +
-      '<label class="f">What you do<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + '</select></label>' + '<label class="f">More exactly<select id="subkind" data-subsel="1"><option value="">Any</option>' + (SUBS[S.shop.type] || []).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === S.shop.sub ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label><label class="f" style="grid-column:1/-1;flex:1 0 100%">Start with<select id="aim" data-aim="1">' + AIMS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === aim() ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>';
-    h += '<div class="card" id="month"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures. Leave VAT out.</span>' +
+    // The numbers come first. What you do is asked with them, as it words the boxes. The rest about the business sits under the answer. On coming back it is one line, and changing it shows what you do as well.
+    var fresh = folded.who === undefined, kinds = '<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + '</select>';
+    var who = folded.who && !blank && !S.shop.sample ? whoLine() : '<div class="card who" id="who"><h2>About your business</h2><span class="small">' + (fresh ? 'Optional. ' : '') + 'It tailors the questions and ideas.</span><label class="f" style="grid-column:1/-1;flex:1 0 100%">Business name<input id="a-name" data-about="name" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="Optional" value="' + esc(S.shop.sample ? pendName : S.shop.name) + '"></label>' +
+      (fresh ? '' : '<label class="f" style="grid-column:1/-1;flex:1 0 100%">What you do' + kinds + '</label>') + '<label class="f">More exactly<select id="subkind" data-subsel="1"><option value="">Any</option>' + (SUBS[S.shop.type] || []).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === S.shop.sub ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label><label class="f" style="grid-column:1/-1;flex:1 0 100%">Start with<select id="aim" data-aim="1">' + AIMS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === aim() ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>';
+    h += '<div class="card" id="month"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures. Leave VAT out.</span>' + (fresh ? '<label class="kindrow"><span>What you do</span>' + kinds + '</label>' : '') +
       (S.shop.sample && !blank ? '<span class="pill">Sample. Type over it.</span>' : '') +
       numBox('q-sales', 'sales', 'What comes in', Q.sales, Math.round(t.sales), 'next') + '<span class="small" id="salesline">' + salesLine(t.sales) + '</span>' + numBox('q-goods', 'goods', Q.goodsLabel, Q.goods, Math.round(t.goods + t.sell), 'next') + partsCard() + groupsCard() + '<hr class="cut">' + numBox('q-bills', 'bills', 'Your monthly bills', Q.bills, Math.round(t.bills), 'go') + billsCard() +
       (pay ? '<span class="small" id="payline">Your own pay, ' + money(pay) + ' a month, is in these bills.</span>' : '') + '</div>';
-    h += leftCard('left') + '<div class="card grp" id="extras"><h2>Extras</h2><div id="nowhoot">' + acc('openhoot', 'owl', 'Am I charging enough?', 'What one thing you sell pays you an hour') + '</div>' + hourCard() + goalCard() + (view !== 'horizon' && !list.length ? '<div id="coming">' + acc('horizon', 'up', 'Costs you know are coming', 'A rent or supplier price rise') + '</div>' : '');
+    h += leftCard('left') + who + '<div class="card grp" id="extras"><h2>Extras</h2><div id="nowhoot">' + acc('openhoot', 'owl', 'Am I charging enough?', 'What one thing you sell pays you an hour') + '</div>' + hourCard() + goalCard() + (view !== 'horizon' && !list.length ? '<div id="coming">' + acc('horizon', 'up', 'Costs you know are coming', 'A rent or supplier price rise') + '</div>' : '');
     if (view === 'horizon' || list.length) h += '<div class="card" id="coming"><div class="row"><strong>Costs you know are coming</strong>' + (view === 'horizon' ? '' : ib('data-act="horizon"', list.length ? 'pen' : 'plus', list.length ? 'Change the costs that are coming' : 'Add a cost that is coming')) + '</div>';
     if (view === 'horizon') {
       list.forEach(function (c, i) {
@@ -2252,7 +2262,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var HB = PL.hourly(m.now, ownPay(), S.hours), HA = PL.hourly(m.after, ownPay() * (1 - mixv.bills / 100), S.hours); o.hour = HA ? perHour(HA.rate) + ' an hour' + (on && Math.abs(HA.rate - HB.rate) >= 0.005 ? ', from ' + perHour(HB.rate) + '.' : '.') : '';
     var HC = HA && mixv.volume > 0 ? PL.hourly(m.after, ownPay() * (1 - mixv.bills / 100), S.hours * (1 + mixv.volume / 100)) : null;   // more sales usually take more time
     if (HC) o.hour += ' That is if the extra sales take no more of your time. If your hours go up as well, ' + perHour(HC.rate) + '.';
-    if (g.amt > 0) { var gap = Math.round((g.per === 'year' ? g.amt / 12 : g.amt) - m.after); o.goal = gap > 0 ? money(gap) + ' a month short of your target.' : 'Target reached.'; } else o.goal = '';
+    if (g.amt > 0) { var gap = Math.round((g.per === 'year' ? g.amt / 12 : g.amt) - m.after); o.goal = gap > 0 ? (Math.abs(m.change) > 0.5 ? 'Still ' : '') + money(gap) + ' a month short of your target.' : 'Target reached.'; } else o.goal = '';
     return o;
   }
   function mixLive() {   // while a slider moves, only the words and numbers change, so the finger keeps hold of it
@@ -2605,7 +2615,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'openreach') reachOpen = true;
     else if (a === 'shutreach') reachOpen = false;
     else if (a === 'opengoal') goalOpen = true;
-    else if (a === 'unfold') delete folded[b.dataset.fold];
+    else if (a === 'unfold') folded[b.dataset.fold] = 0;
     else if (b.dataset.per) { S.goal = PL.cleanGoal(S.goal); S.goal.per = b.dataset.per; }
     else if (a === 'opencash') cashOpen = true;
     else if (a === 'shutcash') cashOpen = false;
