@@ -254,6 +254,22 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 .sr::-webkit-slider-runnable-track{box-shadow:inset 0 1px 2px rgba(12,59,63,.28)}.sr::-moz-range-track{box-shadow:inset 0 1px 2px rgba(12,59,63,.28)}.sr::-webkit-slider-thumb{box-shadow:0 3px 8px rgba(12,59,63,.38),0 1px 2px rgba(12,59,63,.3)}.sr::-moz-range-thumb{box-shadow:0 3px 8px rgba(12,59,63,.38),0 1px 2px rgba(12,59,63,.3)}
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.tabs.t3{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}.night .tabs.t3{background:rgba(27,65,69,.92)}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.tabs.t3{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}.night .tabs.t3{background:#1b4145}}
+/* 0.41.0: the same finish as the homepage and the calculators */
+body{font-size:16px}.small,.ps{font-size:14px}.card{border-radius:20px;padding:20px;box-shadow:0 8px 30px rgba(12,59,63,.08);gap:12px}.card .card,.grp>.card,.inhelp .card{box-shadow:none}main{gap:18px}
+#app .card h2,#app .card>strong:first-child:not(.row strong),#bygroup>strong,#nocalcs>strong,.grp>.acc:only-child strong{font-size:21px!important;line-height:1.25}#bygroup>strong{font-family:Nunito,system-ui,sans-serif;font-weight:800}
+label.f{font-size:14px;gap:6px}label.f input,label.f select,.who select,.who input,select,.pb,.qf input{border:2px solid #b9cbc8;border-radius:12px}.who select,.who input,label.f select,label.f input{min-height:50px;font-size:17px;padding:0 14px}.qf input{height:56px;font-size:21px}.qh label{font-size:16px}.qf{gap:6px}
+select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%230b6b66' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 10px center/22px no-repeat!important;padding-right:38px!important}
+.btn{border-radius:12px;font-size:15px}.btn.full{min-height:54px!important;font-size:17px!important;border-radius:14px}
+.bar{height:10px!important;border-radius:5px!important;background:#e0eeeb!important;margin:5px 0 4px}.bar i{height:10px!important;border-radius:5px!important}.trk{height:12px;border-radius:6px;background:#e0eeeb;margin:5px 0 4px}.trk i{height:12px;border-radius:6px}.det{border-left:0!important;padding:14px 16px!important;background:#f2f8f6;border-radius:14px}
+.acc{min-height:72px;gap:14px;padding:12px 0}.acc strong{font-size:17px}.acc>.ic:first-child:not(.mark),.acc>svg:first-child:not(.mark){width:42px;height:42px;padding:9px;border-radius:13px;background:#e0f2ef;box-sizing:border-box}.acc>.mark:first-child{width:42px;height:42px;border-radius:13px;flex:none;margin:0}.acc .ic:last-child{margin-right:4px}
+#left{background:linear-gradient(160deg,#0c3b3f,#15595c)!important;color:#fff}#left .row{flex-direction:column;align-items:flex-start;gap:2px}#left .row>span strong{font-weight:600;color:#bfe3dd}#leftv{font:800 40px/1.1 Nunito,system-ui,sans-serif;color:#fff}#leftv.neg{color:#ffb39e}#left .small{color:#d5efea}
+.sl{padding:12px 0 8px}.sl+.sl{padding-top:18px}.slh label{font-size:17px}.huge{font:800 44px/1.05 Nunito,system-ui,sans-serif}.panel{margin-top:-18px;gap:4px;padding:14px 20px 18px;border-radius:0 0 24px 24px}.mdiff{font-size:16px}
+.wel{padding-top:0;gap:18px}.wtop{display:flex;flex-direction:column;gap:14px;margin:-16px -16px 0;padding:34px 20px 30px;color:#fff;background:linear-gradient(170deg,#0c3b3f,#1c6b6c);border-radius:0 0 28px 28px}.wtop .perch{width:88%;max-width:360px;height:auto;align-self:center;margin:0 0 6px}.wtop .hero1{font-size:32px;color:#fff}.wtop .ticks{margin:0 0 8px;font-size:17px;gap:10px;color:#d5efea}.wtop .ticks .ic{width:22px;height:22px;color:#8fe0d3}.wtop .btn.pri{background:#ff7f5c;border-color:#ff7f5c;color:#2b0f06;font-weight:700}.wtop .btn.line,.wtop .btn.hootb{background:transparent;border:2px solid rgba(255,255,255,.4);color:#fff}.wtop .lnk{color:#d5efea;font-size:16px}
+.night .wtop{background:linear-gradient(170deg,#071a1c,#0f3a3d)}.night .det{background:#10292c}.night .bar,.night .trk{background:#2b4c4f!important}.night .acc>.ic:first-child:not(.mark){background:#1b4145}.night label.f input,.night label.f select,.night .who select,.night .who input,.night select,.night .pb,.night .qf input{border-color:#4a6d6f}.night select{background-color:#1b4145!important}
+#hootcard .g3{display:flex;flex-direction:column;align-items:stretch;gap:12px}#hootcard .g3 .f{display:grid;grid-template-columns:1fr 132px;gap:0 12px;align-items:center;font-size:16px;font-weight:600;color:var(--ink)}#hootcard .g3 .f .small{grid-column:1;font-weight:400}#hootcard .g3 .f>input,#hootcard .g3 .f>.ux{grid-column:2;grid-row:1/3}
+#hootcard+.card{background:var(--card)!important}#hootans{background:linear-gradient(160deg,#0c3b3f,#15595c);color:#fff;border-radius:16px;padding:18px 20px}#hootans .small,#hootans>span{color:#d5efea}#hootans .hrate{color:#fff}#hootans .hrate.neg,#hootans .neg{color:#ffb39e}#hootans .pos{color:#8fe0d3}
+#app .grp .card>strong:first-child{font-size:17px!important}#hootwant input{border:2px solid #b9cbc8;border-radius:12px}.night #hootwant input{border-color:#4a6d6f}#sbbrand{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.inhelp .g2{align-items:end}.inhelp label.f{white-space:nowrap;letter-spacing:-.01em}
+.night select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%237ad3c5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -273,7 +289,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.40.2';
+  var VERSION = '0.41.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1712,9 +1728,9 @@ if (typeof module !== 'undefined') module.exports = PL;
     return '<div class="card" id="hourcard"><div class="row"><label for="hrs"><strong>Hours you work a week</strong></label><span class="pb"><input id="hrs" data-hours="1" type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" min="0" max="168" step="0.5" value="' + (S.hours > 0 ? S.hours : '') + '"><i>h</i></span></div><span class="small" id="hourline">' + (none ? HNONE : hourLine(PL.totals(S.shop).profit, ownPay())) + '</span></div>';
   }
   function welcomeView() {
-    return '<div class="wel"><img class="perch" src="owl-slider.webp" width="927" height="432" alt="" onerror="this.remove()">' + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
+    return '<div class="wel"><div class="wtop dark"><img class="perch" src="owl-slider.webp" width="927" height="432" alt="" onerror="this.remove()">' + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
-      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Work out my profit</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Worth a hoot? Check my prices</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' +
+      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Work out my profit</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Worth a hoot? Check my prices</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' + '</div>' +
       '<span class="small">For small businesses. No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + visitLine() + powered() + '</div>';
   }
   function numBox(id, kind, label, hint, v, next) {
