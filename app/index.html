@@ -272,6 +272,10 @@ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/s
 .night select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%237ad3c5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")!important}
 .hootb{white-space:nowrap!important}@media(max-width:340px){.bigger .hootb{font-size:15px!important;padding:0 8px}}
 .ormin{display:flex;align-items:center;gap:12px;margin:6px 0 -2px;color:#d5efea;font-size:16px;font-weight:600}.ormin:before,.ormin:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.28)}
+/* 0.42.2: with no results panel on Next, the top bar stays put as it does on the other tabs */
+#app:not(:has(.panel)) .sbar.joined{position:sticky;top:0;z-index:7;border-bottom:0;box-shadow:0 2px 10px rgba(7,42,45,.18)}
+.card .btn.hootb{background:transparent;border:2px solid #0b6b66;color:#0b6b66;font-weight:600}.night .card .btn.hootb{background:transparent;border-color:#7ad3c5;color:#7ad3c5}#nocalcs .btn.line{border-width:2px}.night #nocalcs .btn.line{border-color:#7ad3c5;color:#7ad3c5}#nohoot .btn,#nocalcs .btn{display:flex;align-items:center;justify-content:center;gap:10px}#nohoot .btn .mark,#nocalcs .btn .ic{width:26px;height:26px;margin:0;padding:0;flex:none}
+#app #nohoot>strong{font:800 21px/1.25 Nunito,system-ui,sans-serif}.onemin{font-size:15px;font-weight:600;color:#0b6b66;margin-bottom:-8px}.night .onemin{color:#7ad3c5}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -291,7 +295,7 @@ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/s
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.42.1';
+  var VERSION = '0.42.2';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -2262,7 +2266,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function slimSet() { var b = document.getElementById('slim'), h = document.getElementById('today'); if (b) b.classList.toggle('on', !!h && h.getBoundingClientRect().bottom < 60); }
   window.addEventListener('scroll', slimSet, { passive: true });
   function changesView() {
-    if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month, then try changes here.</p><button class="btn pri full" data-act="start">Put my numbers in</button></div><div class="card" id="nohoot"><strong>Am I charging enough?</strong><p>Don\u2019t know your totals? Pick one thing you sell and see what it pays you an hour.</p><button class="btn hootb full" data-act="openhoot">' + mark() + 'Check my prices</button></div><div class="card" id="nocalcs">' + '<strong>Got a decision to make?</strong><p>Taking someone on, booking a craft fair or running a sale. One question at a time.</p><a class="btn line full" id="allcalcs" href="https://' + PAGE + '/calculators/?from=app">' + ico('calc') + 'See the calculators</a>' + '</div>';
+    if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month, then try changes here.</p><button class="btn pri full" data-act="start">Put my numbers in</button></div><div class="card" id="nohoot"><span class="onemin">Only got a minute?</span><strong>Am I charging enough?</strong><p>Pick one thing you sell and see what it pays you an hour.</p><button class="btn hootb full" data-act="openhoot">' + mark() + 'Check my prices</button></div><div class="card" id="nocalcs">' + '<strong>Got a decision to make?</strong><p>Taking someone on, booking a craft fair or running a sale. One question at a time.</p><a class="btn line full" id="allcalcs" href="https://' + PAGE + '/calculators/?from=app">' + ico('calc') + 'See the calculators</a>' + '</div>';
     var L = PL.levers(eff(), 5), t = PL.totals(S.shop), top = L.list[0], pay = ownPay(), o = mixRead(), W = {}, h, RR = PL.reach(eff(), S.reach);
     L.list.forEach(function (l) { W[l.key] = l; });
     h = '<div class="card dark panel" id="today"><div class="row"><div style="min-width:0"><span class="small">You make' + (pay ? ', after your own pay' : '') + ', a month</span><div id="todayv" class="huge ' + cls(o.m.after) + '">' + money(o.m.after) + '</div></div><div class="pbtn">' + ib('data-act="mixreset"' + (mixOn() ? '' : ' style="visibility:hidden"'), 'reset', 'Put every slider back') + ib('data-act="shareopen" id="shareopen"', 'share', 'Share as a picture') + '</div></div>' +
