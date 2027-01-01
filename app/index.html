@@ -279,6 +279,9 @@ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/s
 @media(max-width:340px){#sharefigs button{font-size:13px!important}}#sharefigs{display:flex;gap:8px}#sharefigs button{flex:1;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}
 @media(max-width:360px){.panel .huge{font-size:32px;letter-spacing:-.02em}.panel .ib{width:38px}}
 #app .card>.row:first-child>strong:first-child{white-space:normal;min-width:0;flex:1 1 0}#app .card>.row:first-child>.ib{flex:none}
+label.ka select{padding:0 26px 0 10px!important;background-position:right 4px center!important}@media(max-width:360px){label.ka select{font-size:16px!important;padding:0 20px 0 6px!important;background-size:18px!important;background-position:right 2px center!important}#app .g2:has(>.ka:last-child){grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
+@media(max-width:360px){#coming .g2:has(>.ka),.hzrow .g2:has(>.ka),#app .g2:has(>.ka){grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)!important}}
+@media(max-width:360px){#app .g2:has(>.ka) input{padding-left:8px!important;font-size:16px}#app .g2:has(>.ka){gap:6px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -298,7 +301,7 @@ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/s
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.43.0';
+  var VERSION = '0.43.1';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1966,8 +1969,8 @@ if (typeof module !== 'undefined') module.exports = PL;
     var b = PL.cleanBuy(S.buy), h = '<div class="card" id="buy"><div class="row"><strong style="font-size:16px">Buying something</strong>' + (buyOpen ? ib('data-act="shutbuy"', 'x', 'Close') : '') + '</div>';
     if (!buyOpen) return acc('openbuy', 'machine', 'Buying something', 'How long it takes to pay for itself');
     var f = function (k, label, v, kind, x) { return '<label class="f">' + label + nin('data-buy="' + k + '"' + (x || ''), v, kind) + '</label>'; };
-    h += '<label class="f">What is it<input autocomplete="off" enterkeyhint="done" data-buy="name" maxlength="40" placeholder="Optional" value="' + esc(b.name) + '"></label><div class="g2">' + f('cost', 'What it costs', b.cost, '\u00a3') + f('years', 'Years it will last', b.years, 'y', ' min="0.5" max="40" step="0.5"') + '</div>' +
-      f('extra', 'Extra profit it brings a month', b.extra, '\u00a3') + '<span class="small">After stock and running costs. Savings count too.</span>' +
+    h += '<label class="f">What is it<input autocomplete="off" enterkeyhint="done" data-buy="name" maxlength="40" placeholder="Optional" value="' + esc(b.name) + '"></label><div class="g2">' + f('cost', 'What it costs', b.cost || '', '\u00a3') + f('years', 'Years it will last', b.years, 'y', ' min="0.5" max="40" step="0.5"') + '</div>' +
+      f('extra', 'Extra profit it brings a month', b.extra || '', '\u00a3') + '<span class="small">After stock and running costs. Savings count too.</span>' +
       '<div class="seg" role="group" aria-label="How you would pay"><button data-buyloan="0" aria-pressed="' + !b.loan + '"' + (b.loan ? '' : ' class="on"') + '>Pay in full</button><button data-buyloan="1" aria-pressed="' + b.loan + '"' + (b.loan ? ' class="on"' : '') + '>Take a loan</button></div>';
     if (b.loan) h += '<div class="g2">' + f('rate', 'Interest a year', b.rate, '%', ' min="0" max="100" step="0.1"') + f('term', 'Years to repay', b.term, 'y', ' min="0.5" max="30" step="0.5"') + '</div>';
     if (b.cost > 0 && b.extra > 0) {
@@ -1976,7 +1979,10 @@ if (typeof module !== 'undefined') module.exports = PL;
       h += '<div class="res" id="buyres"><span>' + (late ? 'It does not pay for itself' : 'It pays for itself in') + '</span><strong id="buyback">' + (late ? 'Not in the ' + yrs + ' it lasts' : span) + '</strong><span id="buygain">' + (Math.round(r.gain) === 0 ? 'Over ' + yrs + ' it comes out even.' : 'Over ' + yrs + ' you end up ' + money(Math.abs(r.gain)) + (r.gain > 0 ? ' better off.' : ' worse off.')) + '</span></div>' +
         (b.loan ? '<span class="small" id="buyloan">Repayments of ' + money(r.pay) + ' a month for ' + r.n + ' months. Interest adds ' + money(r.interest) + '. While you repay, it ' + (r.during >= 0 ? 'leaves you ' + money(r.during) + ' a month up.' : 'costs you ' + money(-r.during) + ' a month more than it brings in.') + '</span>' : '') +
         '<span class="small" id="buyneed">It needs to bring in at least ' + money(Math.ceil(r.need - 1e-9)) + ' a month to pay its way. Before tax.</span>' + prem('ways', 'Compare with a lease');
-    } else h += '<span class="small" id="buywait">Put in what it costs and what it brings in.</span>';
+    } else if (b.cost > 0) {   // the cost alone is enough to say what it has to earn
+      var q = PL.buy(b), ys = b.years + (b.years === 1 ? ' year' : ' years');
+      h += '<div class="res" id="buyres"><span>To pay for itself it must bring in</span><strong id="buymust">' + money(Math.ceil(q.need - 1e-9)) + ' a month</strong><span>That is over the ' + ys + ' it will last. Before tax.</span></div>' + (b.loan ? '<span class="small" id="buyloan">Repayments of ' + money(q.pay) + ' a month for ' + q.n + ' months. Interest adds ' + money(q.interest) + '.</span>' : '') + '<span class="small" id="buywait">Put in the extra profit you expect, to see how long it takes.</span>';
+    } else h += '<span class="small" id="buywait">Put in what it costs to start.</span>';
     return h + '</div>';
   }
   var AIMS = [['see', 'See where I stand'], ['target', 'Reach a profit target'], ['buy', 'Decide on buying something'], ['cash', 'Check my cash will last']], goalOpen = false, cashOpen = false;
@@ -2677,6 +2683,13 @@ if (typeof module !== 'undefined') module.exports = PL;
     else return;
     draw();
   });
+  // Safari sends no change event if the page was the last to write in the box, and adding a comma is that. So each box remembers what it last held, and if it is left holding something else with no change sent, one is sent for it.
+  app.addEventListener('focusin', function (e) { var t = e.target; if (t.matches && t.matches('input[inputmode=decimal]')) t.last = t.value; }, true);
+  app.addEventListener('change', function (e) { e.target.last = e.target.value; }, true);
+  app.addEventListener('focusout', function (e) {
+    var t = e.target, v = t.value === '\u00a3' ? '' : t.value; if (t.last === undefined || v === t.last) return;
+    if (t.value !== v) t.value = v; t.last = v; t.dispatchEvent(new Event('change', { bubbles: true }));
+  }, true);
   // An empty money box holds its pound sign while the cursor is in it, and is empty again if nothing is typed.
   app.addEventListener('focusout', function (e) { if (e.target.value === '\u00a3') e.target.value = ''; });
   app.addEventListener('focusin', function (e) {
