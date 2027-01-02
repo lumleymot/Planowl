@@ -313,7 +313,7 @@ html:has(.wtop),body:has(.wtop){background:#0c3b3f}html.night:has(.wtop),.night 
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.51.0';
+  var VERSION = '0.52.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1754,7 +1754,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function missed(id) { return note && note.at === id ? '<span class="missed" id="missed" role="status">' + esc(note.text) + '</span>' : ''; }
   function leftCard(id) {
     var t = PL.totals(S.shop), pay = ownPay(), blank0 = blank || !(t.sales > 0);
-    return '<div class="card tint" id="' + id + '">' + wrow('<strong>' + (id === 'today' ? 'You make' : 'What is left') + (pay ? ', after your own pay' : '') + '</strong>', '<span id="' + id + 'v" class="' + (blank0 ? '' : cls(t.profit)) + '">' + (blank0 ? '\u2013' : money(t.profit) + (id === 'today' ? ' a month' : '')) + '</span>') +
+    return '<div class="card tint" id="' + id + '">' + wrow('<strong>' + 'You make' + (pay ? ', after your own pay' : '') + (id === 'today' ? '' : ', a month') + '</strong>', '<span id="' + id + 'v" class="' + (blank0 ? '' : cls(t.profit)) + '">' + (blank0 ? '\u2013' : money(t.profit) + (id === 'today' ? ' a month' : '')) + '</span>') +
       '<span class="small" id="' + id + 'w">' + (blank0 ? 'What comes in, less what it costs, less your bills.' : money(t.sales) + ' less ' + money(t.goods + t.sell) + ' less ' + money(t.bills) + '. Before tax' + (pay ? '.' : ', and before your own pay if it is not in your bills.')) + '</span></div>';
   }
   function perHour(x) { return (x < 0 ? '\u2212' : '') + '\u00a3' + Math.abs(x).toFixed(2); }
@@ -1983,7 +1983,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       (more ? '<div class="g3">' + (cc ? '' : f('qty', 'How many you get', 'In one batch', '#')) + (cc ? '' : f('post', 'Postage you pay', 'For one, if any', '\u00a3')) + f('fee', cc ? 'Payment fees' : 'Selling fees', cc ? 'If you pay any' : 'Card, app or stall', '%') + '</div>' : '<button class="lnk noprint" data-act="hootmore">' + ico('plus') + (cc ? 'Add payment fees' : 'Add a batch, postage or fees') + '</button>') + '</div>' +
       '<div class="card tint"><div id="hootans" aria-live="polite">' + hootAns() + '</div><div id="hootwant"' + (good ? '' : ' hidden') + '><div class="row"><label for="h-want">I want an hour to pay</label>' + nin('id="h-want" data-hoot="want"', q.want || '', '\u00a3') + '</div><p id="hootneed">' + hootNeed() + '</p></div><button class="btn line full" id="hootshare" data-act="shareopen"' + (good && !shareOn ? '' : ' hidden') + '>' + ico('share') + 'Share this answer</button></div>' + shareBox() +
       '<div class="card" id="hootrank"' + (hootRank() ? '' : ' hidden') + '>' + hootRank() + '</div>' + (q.items.length < 4 ? '<button class="btn line full" data-act="addhoot"' + (PL.hoot(q.items[q.items.length - 1]).ok ? '' : ' hidden') + '>' + ico('plus') + 'Compare another</button>' : '') +
-      '<p class="small" style="margin:0 4px">Before tax, and before rent, tools and other bills. If you charge VAT, leave it out.</p>' + (hootBack === 'about' ? '<button class="btn pri full" data-act="wown">See what\u2019s left after your bills</button><button class="btn line full" data-act="shuthoot">Back</button>' + visitLine() : hootBack === 'start' ? '<button class="btn pri full" data-act="shuthoot">Back to my numbers</button>' : '');
+      '<p class="small" style="margin:0 4px">Before tax, and before rent, tools and other bills. If you charge VAT, leave it out.</p>' + (hootBack === 'about' ? '<button class="btn pri full" data-act="wown">See what you make after your bills</button><button class="btn line full" data-act="shuthoot">Back</button>' + visitLine() : hootBack === 'start' ? '<button class="btn pri full" data-act="shuthoot">Back to my numbers</button>' : '');
   }
   function hootEdit(t) {
     var q = hootS(), k = t.dataset.hoot, v = k === 'name' ? t.value.trim() : Math.max(0, rd(t.value) || 0); if (k === 'want') q.want = v; else q.items[q.at][k] = k === 'fee' ? Math.min(99, v) : k === 'qty' ? Math.max(1, Math.round(v)) : v;
