@@ -313,7 +313,7 @@ html:has(.wtop),body:has(.wtop){background:#0c3b3f}html.night:has(.wtop),.night 
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.50.0';
+  var VERSION = '0.50.1';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -2384,7 +2384,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   var setFrom = 'start', setY = 0, clearAsk = false;
   function tell() {
     var u = 'https://' + PAGE + '/', done = function (t) { note = { text: t }; draw(); };
-    if (navigator.share) { navigator.share({ title: 'PlanOwl', text: 'See if an idea is worth it, before you do it.', url: u }).catch(function (e) { if (e && e.name !== 'AbortError') done('The link is ' + PAGE); }); return; }
+    if (navigator.share) { navigator.share({ title: 'PlanOwl', text: 'Good idea? Test it here first.', url: u }).catch(function (e) { if (e && e.name !== 'AbortError') done('The link is ' + PAGE); }); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { done('Link copied.'); }, function () { done('The link is ' + PAGE); }); else done('The link is ' + PAGE);
   }
   function srow(act, icon, title, line, extra) { return '<button class="acc" data-act="' + act + '"' + (extra || '') + '>' + ico(icon) + '<span><strong>' + title + '</strong>' + (line ? '<span class="small">' + line + '</span>' : '') + '</span></button>'; }
