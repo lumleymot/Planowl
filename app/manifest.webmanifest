@@ -1,7 +1,7 @@
 {
  "name": "PlanOwl",
  "short_name": "PlanOwl",
- "description": "See which change would grow your profit most. A planning aid, not advice.",
+ "description": "Good idea? Test it here first. A planning aid, not advice.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
